@@ -1,0 +1,2806 @@
+<!DOCTYPE html>
+<html lang="id" data-type="service">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="page-type" content="service" />
+  <meta name="site-kind" content="other" />
+  <title>Kas RT — Sampah &amp; Perelek</title>
+  <meta name="description" content="Catat setoran sampah dan perelek warga, pantau saldo mingguan, lalu kirim struk lewat WhatsApp." />
+  <meta name="theme-color" content="#f7f9f8" />
+  <meta property="og:title" content="Kas RT — Sampah &amp; Perelek" />
+  <meta property="og:description" content="Catat setoran sampah dan perelek warga, pantau saldo mingguan, lalu kirim struk lewat WhatsApp." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306525c'/%3E%3Ctext x='32' y='43' font-family='Arial,sans-serif' font-size='25' font-weight='700' fill='%23f7fffd' text-anchor='middle'%3ERT%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f7f9f8;
+      --surface: #ffffff;
+      --surface-2: #ebf0ee;
+      --ink: #06525c;
+      --ink-strong: #043b42;
+      --muted: #4f6b70;
+      --line: #dbe5e2;
+      --line-strong: #c6d6d2;
+      --accent: #06525c;
+      --accent-press: #043f47;
+      --accent-soft: #dcebe8;
+      --on-accent: #f7fffd;
+      --amber: #7a4b00;
+      --amber-bg: #fbf1de;
+      --bar-amber: #c58a25;
+      --danger: #98332e;
+      --danger-bg: #faeae8;
+      --ok: #0b5b3f;
+      --ok-bg: #e2f1e8;
+      --r-lg: 22px;
+      --r-md: 14px;
+      --r-sm: 10px;
+      --font: "Schibsted Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      --ease: cubic-bezier(.22, 1, .36, 1);
+      --shadow-sm: 0 1px 0 rgba(4, 59, 66, .03), 0 10px 26px -22px rgba(4, 59, 66, .5);
+      --shadow-lg: 0 30px 70px -34px rgba(4, 59, 66, .55);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button, input { font: inherit; color: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    svg { display: block; }
+    [hidden] { display: none !important; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    .skip-link {
+      position: fixed; top: 8px; left: 12px; z-index: 100;
+      transform: translateY(-150%);
+      background: var(--accent); color: var(--on-accent);
+      padding: 10px 16px; border-radius: var(--r-sm);
+      font-size: 14px; font-weight: 500; text-decoration: none;
+      transition: transform .18s var(--ease);
+    }
+    .skip-link:focus { transform: translateY(0); }
+
+    /* Top bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar__inner {
+      max-width: 1080px; margin: 0 auto;
+      display: flex; align-items: center; gap: 12px;
+      min-height: 64px;
+      padding: calc(10px + env(safe-area-inset-top)) 20px 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .mark {
+      width: 38px; height: 38px; flex: none;
+      display: grid; place-items: center;
+      border-radius: 12px;
+      background: var(--accent); color: var(--on-accent);
+      font-size: 14px; font-weight: 500; letter-spacing: .03em;
+    }
+    .brand__text { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+    .brand__name { font-size: 16px; font-weight: 500; letter-spacing: -.01em; }
+    .brand__sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+    .topbar__actions { margin-left: auto; display: flex; gap: 8px; flex: none; }
+    .sync {
+      flex: none;
+      min-height: 44px; padding: 0 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line-strong); border-radius: var(--r-md);
+      font-size: 14px; font-weight: 500;
+      cursor: pointer;
+      transition: background .18s, border-color .18s, transform .12s;
+    }
+    .sync:hover { background: var(--surface-2); border-color: var(--line-strong); }
+    .sync:active { transform: translateY(1px); }
+    .sync:disabled { opacity: .65; cursor: wait; }
+    .sync.is-loading svg { animation: spin .8s linear infinite; }
+    .sync svg { width: 18px; height: 18px; }
+    .sync--accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .sync--accent:hover { background: var(--accent-press); border-color: var(--accent-press); }
+
+    /* Layout */
+    .page {
+      max-width: 1080px; margin: 0 auto;
+      padding: 24px 20px 36px;
+    }
+    .layout { display: grid; gap: 24px; }
+    .rail { display: flex; flex-direction: column; gap: 16px; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      background: var(--accent); color: var(--on-accent);
+      border-radius: var(--r-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      animation: riseIn .55s var(--ease) both;
+      overflow: hidden;
+    }
+    .hero__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .hero__eyebrow { margin: 0; font-size: 13px; font-weight: 500; color: rgba(247, 255, 253, .72); }
+    .hero__date { flex: none; font-size: 13px; color: rgba(247, 255, 253, .65); }
+    .hero__amount {
+      margin: 6px 0 0;
+      font-size: clamp(40px, 6vw, 52px);
+      font-weight: 400; line-height: 1.05; letter-spacing: -.04em;
+      font-variant-numeric: tabular-nums;
+    }
+    .hero__sub { margin: 8px 0 0; font-size: 14px; line-height: 1.45; color: rgba(247, 255, 253, .68); }
+    .hero__stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0; margin: 22px 0 0; padding: 16px 0 0;
+      border-top: 1px solid rgba(247, 255, 253, .16);
+    }
+    .hero__stats > div { min-width: 0; }
+    .hero__stats > div + div { padding-left: 12px; border-left: 1px solid rgba(247, 255, 253, .16); }
+    .hero__stats dt { font-size: 13px; color: rgba(247, 255, 253, .66); }
+    .hero__stats dd {
+      margin: 2px 0 0;
+      font-size: 16px; font-weight: 500; letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    /* Rule note */
+    .note {
+      display: flex; gap: 12px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .note svg { width: 20px; height: 20px; flex: none; margin-top: 1px; color: var(--accent); }
+    .note p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); }
+    .note strong { color: var(--ink); font-weight: 500; }
+
+    /* Monthly history */
+    .history-card {
+      padding: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .history-card__head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .history-card h2 {
+      margin: 0; font-size: 16px; line-height: 1.25;
+      font-weight: 500; letter-spacing: -.015em;
+    }
+    .history-card__meta { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+    .link-btn {
+      flex: none; min-height: 40px; margin: -8px -8px -8px 0; padding: 0 10px;
+      background: transparent; color: var(--accent);
+      border: 0; border-radius: var(--r-sm);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+      transition: background .18s;
+    }
+    .link-btn:hover { background: var(--accent-soft); }
+    .history-preview { display: grid; gap: 8px; margin-top: 12px; }
+    .history-item {
+      display: grid; grid-template-columns: minmax(0, 1fr) auto;
+      gap: 1px 12px; padding: 10px 12px;
+      background: var(--surface-2); border-radius: var(--r-md);
+    }
+    .history-item__month {
+      min-width: 0; font-size: 14px; font-weight: 500; line-height: 1.35;
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .history-item__total {
+      grid-row: 1 / span 2; grid-column: 2; align-self: center;
+      font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .history-item__meta {
+      grid-column: 1; min-width: 0; font-size: 12px; line-height: 1.4; color: var(--muted);
+      overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+    .history-item__badge {
+      display: inline-flex; margin-left: 6px; padding: 1px 6px;
+      border-radius: 5px; background: var(--accent-soft); color: var(--accent);
+      font-size: 11px; font-weight: 500; vertical-align: 1px;
+    }
+    .history-empty {
+      margin: 12px 0 0; padding: 12px;
+      background: var(--surface-2); border-radius: var(--r-md);
+      font-size: 13px; line-height: 1.45; color: var(--muted);
+    }
+
+    /* History dialog */
+    .history-dialog {
+      width: min(560px, calc(100% - 24px));
+      max-width: 560px; max-height: 92dvh;
+      margin: auto;
+    }
+    .history-dialog__panel {
+      max-height: 92dvh; overflow-y: auto;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      background: var(--surface); border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      animation: popIn .22s var(--ease) both;
+    }
+    .history-dialog__intro {
+      margin: 14px 0 16px; font-size: 14px; line-height: 1.5; color: var(--muted);
+    }
+    .history-list { display: grid; gap: 8px; }
+    .history-row {
+      padding: 14px;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      background: var(--surface);
+    }
+    .history-row__top {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+    }
+    .history-row__month {
+      margin: 0; font-size: 15px; line-height: 1.3;
+      font-weight: 500; letter-spacing: -.01em;
+    }
+    .history-row__meta { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); }
+    .history-row__total {
+      flex: none; font-size: 15px; line-height: 1.35; font-weight: 500;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .history-row__split {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin: 12px 0 0; padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+    .history-row__split dt { font-size: 11px; line-height: 1.3; color: var(--muted); }
+    .history-row__split dd {
+      margin: 1px 0 0; font-size: 13px; line-height: 1.35; font-weight: 500;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+      overflow: hidden; text-overflow: ellipsis;
+    }
+    .history-dialog__actions { display: grid; gap: 8px; margin-top: 16px; }
+    .btn--sm { min-height: 42px; padding: 0 14px; font-size: 14px; }
+
+    /* List panel */
+    .list-panel { min-width: 0; }
+    .list-head {
+      display: flex; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .list-head h2 {
+      margin: 0; font-size: 22px; line-height: 1.2;
+      font-weight: 500; letter-spacing: -.025em;
+    }
+    .list-meta { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+    .updated { flex: none; font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; }
+
+    .search { margin-bottom: 16px; }
+    .search > label { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 500; }
+    .search__box {
+      position: relative; display: flex; align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line-strong); border-radius: var(--r-md);
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .search__box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(6, 82, 92, .12);
+    }
+    .search__box > svg {
+      position: absolute; left: 14px; width: 19px; height: 19px;
+      color: var(--muted); pointer-events: none;
+    }
+    .search input {
+      width: 100%; min-height: 50px;
+      padding: 0 52px 0 42px;
+      border: 0; border-radius: var(--r-md);
+      background: transparent;
+      font-size: 16px;
+    }
+    .search input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: -2px;
+      border-radius: 6px;
+    }
+    .search input::placeholder { color: #688086; }
+    .search input::-webkit-search-cancel-button { -webkit-appearance: none; }
+    .search__clear {
+      position: absolute; right: 4px;
+      width: 44px; height: 44px;
+      display: grid; place-items: center;
+      background: transparent; border: 0; border-radius: var(--r-sm);
+      color: var(--muted); cursor: pointer;
+    }
+    .search__clear:hover { background: var(--surface-2); color: var(--ink); }
+
+    .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .filter {
+      min-height: 44px; padding: 0 13px;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line-strong); border-radius: var(--r-md);
+      font-size: 14px; font-weight: 500;
+      cursor: pointer;
+      transition: background .18s, border-color .18s, color .18s, transform .12s;
+    }
+    .filter:hover { background: var(--surface-2); }
+    .filter:active { transform: translateY(1px); }
+    .filter span { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .filter[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+    .filter[aria-pressed="true"] span { color: rgba(247, 255, 253, .68); }
+
+    /* Resident cards */
+    .list { display: grid; gap: 10px; }
+    .warga {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr) auto;
+      grid-template-areas: "avatar main side" "bar bar bar";
+      gap: 8px 12px; align-items: center;
+      padding: 14px;
+      text-align: left;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line); border-radius: var(--r-lg);
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: transform .18s var(--ease), border-color .18s, box-shadow .18s;
+    }
+    .warga:active { transform: scale(.995); }
+    .avatar {
+      grid-area: avatar;
+      width: 42px; height: 42px;
+      display: grid; place-items: center;
+      background: var(--accent-soft); color: var(--accent);
+      border-radius: 12px;
+      font-size: 14px; font-weight: 500; letter-spacing: .02em;
+    }
+    .warga__main { grid-area: main; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+    .warga__name {
+      font-size: 16px; font-weight: 500; line-height: 1.3;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .warga__meta {
+      font-size: 13px; color: var(--muted); line-height: 1.4;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .warga__side { grid-area: side; display: flex; align-items: center; gap: 6px; flex: none; }
+    .chip {
+      display: inline-flex; align-items: center;
+      padding: 5px 9px; border-radius: 8px;
+      font-size: 13px; font-weight: 500; line-height: 1.2; white-space: nowrap;
+    }
+    .chip--ok { background: var(--ok-bg); color: var(--ok); }
+    .chip--saldo { background: var(--amber-bg); color: var(--amber); }
+    .chip--belum { background: var(--surface-2); color: var(--muted); }
+    .chev { width: 17px; height: 17px; color: var(--muted); flex: none; transition: transform .18s, color .18s; }
+    .warga__bar { grid-area: bar; height: 3px; border-radius: 2px; background: var(--surface-2); overflow: hidden; }
+    .warga__bar > span { display: block; height: 100%; border-radius: 2px; }
+    .bar--ok { background: var(--ok); }
+    .bar--saldo { background: var(--bar-amber); }
+    .bar--belum { background: var(--line-strong); }
+
+    @media (hover: hover) {
+      .warga:hover { transform: translateY(-2px); border-color: var(--line-strong); box-shadow: 0 14px 30px -24px rgba(4, 59, 66, .6); }
+      .warga:hover .chev { transform: translateX(2px); color: var(--accent); }
+    }
+
+    /* Loading, empty and error states */
+    .skeleton-card {
+      position: relative; overflow: hidden;
+      display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: center;
+      padding: 14px;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg);
+    }
+    .skeleton-card::after {
+      content: ""; position: absolute; inset: 0;
+      transform: translateX(-100%);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .72), transparent);
+      animation: shimmer 1.5s infinite;
+    }
+    .sk-avatar { width: 42px; height: 42px; border-radius: 12px; background: var(--surface-2); }
+    .sk-lines { display: grid; gap: 8px; }
+    .sk-line { height: 10px; border-radius: 4px; background: var(--surface-2); }
+    .sk-line:first-child { width: 58%; }
+    .sk-line:last-child { width: 82%; }
+
+    .state {
+      padding: 40px 24px;
+      text-align: center;
+      background: var(--surface);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--r-lg);
+    }
+    .state__icon {
+      width: 48px; height: 48px; margin: 0 auto 12px;
+      display: grid; place-items: center;
+      background: var(--surface-2); color: var(--accent); border-radius: 14px;
+    }
+    .state__icon svg { width: 23px; height: 23px; }
+    .state h3 { margin: 0 0 4px; font-size: 18px; font-weight: 500; letter-spacing: -.01em; }
+    .state p { max-width: 34ch; margin: 0 auto 18px; font-size: 14px; color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      min-height: 48px; padding: 0 20px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: 1px solid transparent; border-radius: var(--r-md);
+      font-size: 16px; font-weight: 500;
+      cursor: pointer;
+      transition: background .18s, border-color .18s, color .18s, transform .12s, opacity .18s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn--primary { background: var(--accent); color: var(--on-accent); }
+    .btn--primary:hover { background: var(--accent-press); }
+    .btn--secondary { background: var(--surface); border-color: var(--line-strong); color: var(--ink); }
+    .btn--secondary:hover { background: var(--surface-2); }
+    .btn--danger { background: var(--danger); color: #fff; }
+    .btn--block { width: 100%; }
+    .btn:disabled { opacity: .62; cursor: wait; }
+    .spinner {
+      width: 18px; height: 18px; flex: none;
+      border: 2px solid currentColor; border-right-color: transparent;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+
+    /* Footer */
+    .foot {
+      max-width: 1080px; margin: 0 auto;
+      padding: 0 20px calc(28px + env(safe-area-inset-bottom));
+      color: var(--muted); font-size: 13px;
+    }
+    .foot__inner {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px;
+      padding-top: 16px; border-top: 1px solid var(--line);
+    }
+
+    /* Dialogs */
+    dialog { border: 0; padding: 0; background: transparent; color: var(--ink); }
+    dialog::backdrop { background: rgba(3, 31, 35, .55); animation: fadeIn .2s ease both; }
+
+    .sheet {
+      width: min(480px, 100%);
+      max-width: 480px; max-height: 92dvh;
+      margin: auto auto 0;
+      overflow: visible;
+    }
+    .sheet__panel {
+      max-height: 92dvh; overflow-y: auto;
+      padding: 20px 20px calc(24px + env(safe-area-inset-bottom));
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      box-shadow: var(--shadow-lg);
+    }
+    .sheet[open] .sheet__panel { animation: sheetIn .3s var(--ease) both; }
+
+    .sheet__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .sheet__badge {
+      display: inline-flex; padding: 4px 8px; border-radius: 7px;
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 13px; font-weight: 500; letter-spacing: .01em;
+    }
+    .sheet__head h2 { margin: 6px 0 0; font-size: 22px; line-height: 1.2; font-weight: 500; letter-spacing: -.025em; }
+    .icon-btn {
+      width: 44px; height: 44px; flex: none;
+      display: grid; place-items: center;
+      background: var(--surface-2); color: var(--ink);
+      border: 0; border-radius: 50%;
+      cursor: pointer;
+      transition: background .18s, transform .12s;
+    }
+    .icon-btn:hover { background: var(--line); }
+    .icon-btn:active { transform: scale(.96); }
+    .icon-btn svg { width: 19px; height: 19px; }
+
+    .status-note {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;
+      margin: 16px 0 0; padding: 14px;
+      background: var(--surface-2); border-radius: var(--r-md);
+    }
+    .status-note__label { display: block; font-size: 13px; color: var(--muted); }
+    .status-note__value {
+      display: block; margin-top: 2px;
+      font-size: 15px; font-weight: 500; line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+    .status-note__foot {
+      grid-column: 1 / -1; margin: 0; padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 13px; line-height: 1.45; color: var(--muted);
+    }
+
+    .weeks {
+      margin-top: 14px; padding: 14px;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+    }
+    .weeks__title { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--muted); }
+    .weeks__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .week {
+      padding: 8px 3px; border-radius: 9px;
+      background: var(--surface-2); color: var(--muted); text-align: center;
+    }
+    .week span { display: block; font-size: 13px; line-height: 1.2; }
+    .week strong {
+      display: block; margin-top: 2px;
+      font-size: 13px; font-weight: 500; line-height: 1.3;
+      font-variant-numeric: tabular-nums; white-space: nowrap;
+    }
+    .week--paid { background: var(--accent-soft); color: var(--accent); }
+    .week--paid strong { color: var(--accent); }
+
+    .field { margin-top: 20px; }
+    .field__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .field__head label { font-size: 15px; font-weight: 500; }
+    .field__head span { font-size: 13px; color: var(--muted); white-space: nowrap; }
+
+    .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
+    .chip-amount {
+      min-height: 44px; padding: 0 12px;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line-strong); border-radius: var(--r-md);
+      font-size: 14px; font-weight: 500;
+      cursor: pointer;
+      transition: background .18s, border-color .18s, color .18s, transform .12s;
+    }
+    .chip-amount:hover { background: var(--surface-2); }
+    .chip-amount:active { transform: translateY(1px); }
+    .chip-amount[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+    .money {
+      display: flex; align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line-strong); border-radius: var(--r-md);
+      transition: border-color .18s, box-shadow .18s;
+    }
+    .money:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(6, 82, 92, .12); }
+    .money > span { padding-left: 14px; font-size: 16px; font-weight: 500; color: var(--muted); }
+    .money input {
+      width: 100%; min-height: 54px;
+      padding: 0 14px 0 6px;
+      border: 0; border-radius: var(--r-md); background: transparent; outline: none;
+      font-size: 20px; font-weight: 500; letter-spacing: -.01em;
+      font-variant-numeric: tabular-nums; text-align: right;
+    }
+    .money input::placeholder { color: #688086; font-weight: 400; }
+
+    .preview {
+      margin: 20px 0 16px; padding: 16px;
+      background: var(--accent); color: var(--on-accent);
+      border-radius: var(--r-md);
+    }
+    .preview__total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .preview__total span { font-size: 13px; color: rgba(247, 255, 253, .72); }
+    .preview__total strong {
+      font-size: 24px; font-weight: 400; letter-spacing: -.025em;
+      font-variant-numeric: tabular-nums;
+    }
+    .preview p { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: rgba(247, 255, 253, .76); }
+    .preview p:empty { display: none; }
+
+    .form-error { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: var(--danger); }
+    .sheet__danger { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--line); text-align: center; }
+    .danger-link {
+      min-height: 44px; padding: 0 12px;
+      background: transparent; color: var(--danger);
+      border: 0; border-radius: var(--r-sm);
+      font-size: 13px; font-weight: 500;
+      cursor: pointer;
+      transition: background .18s;
+    }
+    .danger-link:hover { background: var(--danger-bg); }
+    .danger-link:disabled { opacity: .6; cursor: wait; }
+
+    .confirm { width: min(400px, calc(100% - 32px)); margin: auto; }
+    .confirm__panel {
+      padding: 24px;
+      background: var(--surface); border-radius: var(--r-lg);
+      box-shadow: var(--shadow-lg);
+      animation: popIn .22s var(--ease) both;
+    }
+    .confirm__panel h2 { margin: 0 0 6px; font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+    .confirm__panel p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted); }
+    .confirm__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
+    .confirm__actions .btn { padding: 0 12px; font-size: 15px; }
+
+    /* Toast */
+    .toast {
+      position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
+      z-index: 60;
+      width: min(440px, calc(100% - 32px));
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 12px 14px;
+      background: var(--ink-strong); color: #f7fffd;
+      border-radius: var(--r-md);
+      box-shadow: 0 24px 50px -20px rgba(3, 31, 35, .7);
+      transform: translateX(-50%);
+      animation: toastIn .26s var(--ease) both;
+      overflow: hidden;
+    }
+    .toast__text { flex: 1; min-width: 0; margin: 0; font-size: 14px; line-height: 1.4; }
+    .toast__actions { display: flex; align-items: center; gap: 6px; flex: none; }
+    .toast__actions a,
+    .toast__actions button {
+      min-height: 40px; padding: 0 11px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: var(--r-sm);
+      font-size: 13px; font-weight: 500; text-decoration: none;
+      cursor: pointer;
+      border: 1px solid rgba(247, 255, 253, .22); background: transparent; color: #f7fffd;
+      transition: background .18s;
+    }
+    .toast__actions a:hover,
+    .toast__actions button:hover { background: rgba(247, 255, 253, .12); }
+    .toast__actions .toast__wa { background: var(--accent-soft); border-color: var(--accent-soft); color: var(--ink-strong); }
+    .toast__actions .toast__wa:hover { background: #cfe4df; }
+    .toast__close { width: 40px; padding: 0 !important; border-color: transparent !important; }
+    .toast__close svg { width: 16px; height: 16px; }
+    .toast__timer {
+      position: absolute; left: 0; bottom: 0; width: 100%; height: 2px;
+      background: rgba(247, 255, 253, .45);
+      transform-origin: left center;
+    }
+    .toast[data-tone="error"] { background: #4a1f1d; }
+    .toast[data-tone="error"] .toast__timer { display: none; }
+
+    @media (min-width: 640px) {
+      .sheet { margin: auto; }
+      .sheet__panel { border-radius: var(--r-lg); }
+    }
+    @media (min-width: 900px) {
+      .topbar__inner { padding-left: 24px; padding-right: 24px; }
+      .page { padding: 32px 24px 48px; }
+      .layout { grid-template-columns: 360px minmax(0, 1fr); gap: 32px; align-items: start; }
+      .rail { position: sticky; top: 88px; }
+      .hero { padding: 28px; }
+      .list-head h2 { font-size: 24px; }
+      .warga { padding: 16px; }
+      .foot { padding-left: 24px; padding-right: 24px; }
+    }
+    @media (max-width: 420px) {
+      .topbar__inner { gap: 8px; }
+      .brand__sub { display: none; }
+      .sync { padding: 0 11px; }
+      .sync__label { display: none; }
+      .sync { width: 44px; padding: 0; }
+      .hero { padding: 20px; }
+      .hero__stats > div + div { padding-left: 10px; }
+      .hero__stats dd { font-size: 15px; letter-spacing: -.025em; }
+      .updated { display: none; }
+    }
+    @media (max-width: 380px) {
+      .hero__stats dt { font-size: 12px; }
+      .hero__stats dd { font-size: 14px; letter-spacing: -.03em; }
+      .chev { display: none; }
+      .warga { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 8px 10px; padding: 13px; }
+      .avatar { width: 38px; height: 38px; border-radius: 10px; font-size: 13px; }
+      .chip { font-size: 12px; padding: 4px 7px; }
+      .confirm__actions { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 340px) {
+      .hero__stats dt { font-size: 11px; }
+      .hero__stats dd { font-size: 13px; }
+    }
+
+    @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes sheetIn { from { opacity: .55; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(.98); } to { opacity: 1; transform: none; } }
+    @keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes spin { to { transform: rotate(1turn); } }
+    @keyframes shimmer { to { transform: translateX(100%); } }
+    @keyframes toastLife { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Lewati ke daftar warga</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <div class="brand">
+        <span class="mark" aria-hidden="true">RT</span>
+        <span class="brand__text">
+          <span class="brand__name">Kas RT</span>
+          <span class="brand__sub">Sampah &amp; perelek</span>
+        </span>
+      </div>
+      <div class="topbar__actions">
+        <button type="button" id="btnImport" class="sync" aria-label="Impor data dari file Excel">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 16V4M8 8l4-4 4 4" />
+            <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+          </svg>
+          <span class="sync__label">Impor</span>
+        </button>
+        <button type="button" id="btnExport" class="sync sync--accent" aria-label="Ekspor Excel: laporan Sampah dan Perelek">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 4v12M8 12l4 4 4-4" />
+            <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+          </svg>
+          <span class="sync__label">Ekspor Excel</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <input id="fileExcel" type="file" accept=".xlsx,.xls" hidden />
+
+  <main id="main" class="page" tabindex="-1">
+    <h1 class="sr-only">Kas RT — penagihan sampah dan perelek warga</h1>
+
+    <div class="layout">
+      <div class="rail">
+        <section class="hero" aria-label="Ringkasan kas hari ini">
+          <div class="hero__head">
+            <p class="hero__eyebrow">Uang terkumpul hari ini</p>
+            <span id="todayDate" class="hero__date">—</span>
+          </div>
+          <p id="kasHariIni" class="hero__amount">Rp0</p>
+          <p id="heroSub" class="hero__sub">Rekap bulan ini · Sampah &amp; perelek</p>
+          <dl class="hero__stats">
+            <div>
+              <dt>Warga</dt>
+              <dd id="statWarga">0</dd>
+            </div>
+            <div>
+              <dt>Belum lunas</dt>
+              <dd id="statBelum">0</dd>
+            </div>
+            <div>
+              <dt>Bulan ini</dt>
+              <dd id="statBulan">Rp0</dd>
+            </div>
+          </dl>
+        </section>
+
+        <aside class="note">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="M12 10.8v5.4M12 7.8h.01" />
+          </svg>
+          <p><strong>Cara membacanya.</strong> Target sampah berbeda tiap rumah. Status lunas muncul saat setoran bulan ini memenuhi target; perelek dicatat terpisah dan bersifat sukarela.</p>
+        </aside>
+
+        <section class="history-card" aria-labelledby="historyTitle">
+          <div class="history-card__head">
+            <div>
+              <h2 id="historyTitle">Riwayat bulan</h2>
+              <p id="historyMeta" class="history-card__meta">Memuat riwayat…</p>
+            </div>
+            <button type="button" id="btnHistory" class="link-btn" aria-haspopup="dialog">Lihat</button>
+          </div>
+          <div id="historyPreview" class="history-preview"></div>
+        </section>
+      </div>
+
+      <section class="list-panel" aria-labelledby="listTitle">
+        <div class="list-head">
+          <div>
+            <h2 id="listTitle">Daftar warga</h2>
+            <p id="listMeta" class="list-meta" role="status" aria-live="polite">Memuat data warga…</p>
+          </div>
+          <span id="updatedAt" class="updated">—</span>
+        </div>
+
+        <div class="search">
+          <label for="searchInput">Cari warga</label>
+          <div class="search__box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" />
+              <path d="m16 16 4 4" />
+            </svg>
+            <input id="searchInput" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="Nama atau nomor rumah" />
+            <button type="button" id="btnClearSearch" class="search__clear" aria-label="Hapus pencarian" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <path d="m7 7 10 10M17 7 7 17" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="filters" role="group" aria-label="Filter daftar warga">
+          <button type="button" class="filter" data-filter="semua" aria-pressed="true">
+            Semua <span data-count="semua">0</span>
+          </button>
+          <button type="button" class="filter" data-filter="kurang" aria-pressed="false">
+            Belum lunas <span data-count="kurang">0</span>
+          </button>
+          <button type="button" class="filter" data-filter="lunas" aria-pressed="false">
+            Lunas <span data-count="lunas">0</span>
+          </button>
+        </div>
+
+        <div id="listWarga" class="list" aria-busy="true">
+          <div class="skeleton-card">
+            <span class="sk-avatar"></span>
+            <span class="sk-lines"><span class="sk-line"></span><span class="sk-line"></span></span>
+          </div>
+          <div class="skeleton-card">
+            <span class="sk-avatar"></span>
+            <span class="sk-lines"><span class="sk-line"></span><span class="sk-line"></span></span>
+          </div>
+          <div class="skeleton-card">
+            <span class="sk-avatar"></span>
+            <span class="sk-lines"><span class="sk-line"></span><span class="sk-line"></span></span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__inner">
+      <span>Kas RT · Database lokal di perangkat ini</span>
+      <span>Ekspor laporan bulanan dan riwayat.</span>
+    </div>
+  </footer>
+
+  <dialog id="sheet" class="sheet" aria-labelledby="mNamaWarga">
+    <div class="sheet__panel">
+      <div class="sheet__head">
+        <div>
+          <span id="mNoRumah" class="sheet__badge">—</span>
+          <h2 id="mNamaWarga">Nama warga</h2>
+        </div>
+        <button type="button" id="btnTutup" class="icon-btn" aria-label="Tutup formulir setoran">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="mInfoSaldo" class="status-note">
+        <div>
+          <span class="status-note__label">Status sampah</span>
+          <span id="mStatus" class="status-note__value">—</span>
+        </div>
+        <div>
+          <span id="mSaldoLabel" class="status-note__label">Perelek bulan ini</span>
+          <span id="mSaldo" class="status-note__value">Rp0</span>
+        </div>
+        <p id="mSaldoNote" class="status-note__foot">Perelek bersifat sukarela.</p>
+      </div>
+
+      <div id="mWeeks" class="weeks" hidden>
+        <p class="weeks__title">Rincian minggu</p>
+        <div id="weeksList" class="weeks__grid"></div>
+      </div>
+
+      <form id="formSetoran" novalidate>
+        <div class="field">
+          <div class="field__head">
+            <label for="inputSampah">Uang sampah</label>
+            <span id="sampahTarget">Target bulan ini</span>
+          </div>
+          <div id="chipsSampah" class="chips" role="group" aria-label="Pilihan cepat uang sampah"></div>
+          <div class="money">
+            <span aria-hidden="true">Rp</span>
+            <input id="inputSampah" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="previewNote" />
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field__head">
+            <label for="inputPerelek">Uang perelek</label>
+            <span id="perelekTarget">Sukarela</span>
+          </div>
+          <div id="chipsPerelek" class="chips" role="group" aria-label="Pilihan cepat uang perelek"></div>
+          <div class="money">
+            <span aria-hidden="true">Rp</span>
+            <input id="inputPerelek" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-describedby="previewNote" />
+          </div>
+        </div>
+
+        <div class="preview" aria-live="polite">
+          <div class="preview__total">
+            <span>Total diterima</span>
+            <strong id="previewTotal">Rp0</strong>
+          </div>
+          <p id="previewNote">Pilih nominal cepat atau ketik jumlah setoran.</p>
+        </div>
+
+        <p id="formError" class="form-error" role="alert" hidden></p>
+
+        <button id="btnSimpan" type="submit" class="btn btn--primary btn--block">Simpan setoran</button>
+      </form>
+
+      <div class="sheet__danger">
+        <button type="button" id="btnHapusWarga" class="danger-link">Hapus warga ini (pindah rumah)</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="historyDialog" class="history-dialog" aria-labelledby="historyDialogTitle">
+    <div class="history-dialog__panel">
+      <div class="sheet__head">
+        <div>
+          <span class="sheet__badge">Arsip</span>
+          <h2 id="historyDialogTitle">Riwayat bulan</h2>
+        </div>
+        <button type="button" id="btnHistoryClose" class="icon-btn" aria-label="Tutup riwayat bulan">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17" />
+          </svg>
+        </button>
+      </div>
+      <p class="history-dialog__intro">Setiap bulan menyimpan rekap warga, setoran mingguan, dan transaksi. Ekspor riwayat berisi semua bulan yang tersimpan.</p>
+      <div id="historyList" class="history-list"></div>
+      <div class="history-dialog__actions">
+        <button type="button" id="btnExportHistory" class="btn btn--primary btn--block">Ekspor semua riwayat</button>
+        <button type="button" id="btnHistoryNewMonth" class="btn btn--secondary btn--block">Mulai bulan baru</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="confirmDialog" class="confirm" aria-labelledby="confirmTitle">
+    <form method="dialog" class="confirm__panel">
+      <h2 id="confirmTitle">Hapus warga?</h2>
+      <p id="confirmText">Profil dan seluruh riwayat setoran warga ini akan dihapus permanen.</p>
+      <div class="confirm__actions">
+        <button type="submit" id="confirmCancel" value="cancel" class="btn btn--secondary">Batal</button>
+        <button type="submit" id="confirmOk" value="confirm" class="btn btn--danger">Hapus permanen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toastBox" class="toast" role="status" aria-live="polite" data-tone="success" hidden>
+    <p id="toastText" class="toast__text"></p>
+    <div class="toast__actions">
+      <a id="btnWaLink" class="toast__wa" target="_blank" rel="noopener" hidden>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+          <path d="M17.5 14.4c-.3-.2-1.8-.9-2-.1-.2.3-.8 1-1 1.2-.2.2-.3.2-.6.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.4.4-.5.2-.2.2-.3.3-.5.1-.2.1-.4 0-.5-.1-.2-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.2.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.4M12.1 21.8h-.1c-1.8 0-3.5-.5-5-1.4l-.4-.2-3.7 1 1-3.6-.2-.4a9.9 9.9 0 0 1-1.5-5.3c0-5.5 4.4-9.9 9.9-9.9 2.6 0 5.1 1 7 2.9a9.8 9.8 0 0 1 2.9 7c0 5.5-4.4 9.9-9.9 9.9m8.4-18.3A11.8 11.8 0 0 0 12 0C5.5 0 .2 5.3.2 11.9c0 2.1.5 4.1 1.6 5.9L0 24l6.3-1.7c1.7.9 3.7 1.4 5.7 1.4h.1c6.6 0 11.9-5.3 11.9-11.9 0-3.2-1.2-6.2-3.5-8.4" />
+        </svg>
+        Kirim WA
+      </a>
+      <button type="button" id="btnUndo" hidden>Batalkan</button>
+      <button type="button" id="btnToastClose" class="toast__close" aria-label="Tutup notifikasi">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="m7 7 10 10M17 7 7 17" />
+        </svg>
+      </button>
+    </div>
+    <span id="toastTimer" class="toast__timer" aria-hidden="true"></span>
+  </div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="seed-data.js"></script>
+  <script>
+    const DB_KEY = "kasrt-excel-db.v1";
+    const TARIF = 7000;
+    const rupiah = new Intl.NumberFormat("id-ID");
+    const dateFmt = new Intl.DateTimeFormat("id-ID", { weekday: "short", day: "numeric", month: "short" });
+    const timeFmt = new Intl.DateTimeFormat("id-ID", { hour: "2-digit", minute: "2-digit" });
+
+    const state = {
+      warga: [],
+      transaksi: [],
+      riwayat: [],
+      aktif: null,
+      lastTrxId: null,
+      filter: "semua",
+      query: "",
+      loaded: false,
+      loading: false,
+      submitting: false,
+      importBusy: false,
+      updatedAt: null,
+      kasHariIni: 0,
+      totalPendapatan: 0,
+      rekapSampah: 0,
+      rekapPerelek: 0,
+      bulanAktif: "",
+      toastTimer: null,
+      searchTimer: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function num(value) {
+      const n = Number(value);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function parseAmount(value) {
+      if (typeof value === "number") return Number.isFinite(value) ? value : 0;
+      const raw = String(value ?? "").trim();
+      if (!raw) return 0;
+      let cleaned = raw.replace(/[^\d,.-]/g, "");
+      if (!cleaned) return 0;
+      if (cleaned.includes(",") && cleaned.includes(".")) {
+        cleaned = cleaned.replace(/\./g, "").replace(",", ".");
+      } else if (cleaned.includes(",")) {
+        cleaned = cleaned.replace(",", ".");
+      } else {
+        cleaned = cleaned.replace(/\./g, "");
+      }
+      const n = Number(cleaned);
+      return Number.isFinite(n) ? Math.round(n) : 0;
+    }
+
+    function localDateKey(date = new Date()) {
+      const d = new Date(date);
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function currentMonthKey() {
+      const d = new Date();
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+    }
+
+    function formatRp(value) {
+      return "Rp" + rupiah.format(num(value));
+    }
+
+    function formatShortRp(value) {
+      const n = Math.round(num(value));
+      if (Math.abs(n) >= 1000) {
+        return "Rp" + (n / 1000).toLocaleString("id-ID", { maximumFractionDigits: 1 }) + "rb";
+      }
+      return formatRp(n);
+    }
+
+    function initials(name) {
+      const parts = String(name || "").trim().split(/\s+/).filter(Boolean);
+      if (!parts.length) return "?";
+      return parts.slice(0, 2).map((part) => part.charAt(0).toUpperCase()).join("");
+    }
+
+    function clamp(value, min, max) {
+      return Math.min(max, Math.max(min, value));
+    }
+
+    function houseLabel(w) {
+      const blok = String(w.blok || "").trim();
+      const no = w.no ?? "";
+      if (!blok || /^non[\s-]?blok$/i.test(blok)) return "No. " + (no || "—");
+      return (blok === "Unit Usaha" ? "Unit Usaha" : "Blok " + blok) + " · No. " + (no || "—");
+    }
+
+    function normalizeWarga(raw) {
+      const source = raw || {};
+      const isLegacy = "noRumah" in source || "totalSampah" in source || "mingguLunas" in source || "sisaSaldo" in source;
+
+      if (isLegacy) {
+        const totalSampah = num(source.totalSampah);
+        const totalPerelek = num(source.totalPerelek);
+        return {
+          ...source,
+          legacy: true,
+          id: source.id ?? source.rowNum ?? source.no,
+          nama: source.nama || source.namaWarga || "Tanpa nama",
+          nomor: source.noRumah || houseLabel(source),
+          noRumah: source.noRumah || houseLabel(source),
+          totalSampah,
+          totalPerelek,
+          masukSampah: totalSampah,
+          masukPerelek: totalPerelek,
+          targetSampah: TARIF,
+          targetPerelek: 0,
+          mingguLunas: num(source.mingguLunas),
+          sisaSaldo: num(source.sisaSaldo),
+          minggu: []
+        };
+      }
+
+      const masukSampah = num(source.masukSampah);
+      const masukPerelek = num(source.masukPerelek);
+      const targetSampah = num(source.targetSampah);
+      const targetPerelek = num(source.targetPerelek);
+      const weeksSource = Array.isArray(source.rincianMinggu)
+        ? source.rincianMinggu
+        : (Array.isArray(source.minggu) ? source.minggu : []);
+
+      return {
+        ...source,
+        legacy: false,
+        id: source.rowNum ?? source.id ?? source.no,
+        nama: source.nama || source.namaWarga || "Tanpa nama",
+        nomor: houseLabel(source),
+        blok: source.blok || "",
+        no: source.no ?? "",
+        masukSampah,
+        masukPerelek,
+        targetSampah,
+        targetPerelek,
+        minggu: weeksSource.map((item) => ({
+          minggu: num(item.minggu),
+          sampah: num(item.sampah),
+          perelek: num(item.perelek)
+        })),
+        noWa: source.noWa || ""
+      };
+    }
+
+    function statusOf(w) {
+      if (w.legacy) {
+        if (num(w.sisaSaldo) > 0 || num(w.totalSampah) <= 0) return "kurang";
+        return "lunas";
+      }
+      return w.targetSampah > 0 && w.masukSampah < w.targetSampah ? "kurang" : "lunas";
+    }
+
+    function filteredWarga() {
+      const q = state.query.toLowerCase();
+      return state.warga.filter((w) => {
+        if (state.filter !== "semua" && statusOf(w) !== state.filter) return false;
+        if (!q) return true;
+        return `${w.nama || ""} ${w.nomor || ""} ${w.noRumah || ""} ${w.blok || ""} ${w.no || ""}`
+          .toLowerCase().includes(q);
+      });
+    }
+
+    function bulanLabel(value) {
+      if (!/^\d{4}-\d{2}$/.test(String(value || ""))) return "bulan ini";
+      const [year, month] = String(value).split("-").map(Number);
+      return new Date(year, month - 1, 1).toLocaleDateString("id-ID", { month: "long", year: "numeric" });
+    }
+
+    function monthTitle(value) {
+      const label = bulanLabel(value);
+      return label.charAt(0).toUpperCase() + label.slice(1);
+    }
+
+    function copyValue(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function normalizeHistoryEntry(raw) {
+      if (!raw || !/^\d{4}-\d{2}$/.test(String(raw.bulan || "")) || !Array.isArray(raw.warga)) return null;
+      const warga = raw.warga.map(normalizeWarga).filter((w) => w && w.nama);
+      if (!warga.length) return null;
+      const saved = raw.savedAt ? new Date(raw.savedAt) : null;
+      return {
+        bulan: String(raw.bulan),
+        savedAt: saved && !Number.isNaN(saved.getTime()) ? saved.toISOString() : null,
+        warga,
+        transaksi: Array.isArray(raw.transaksi) ? raw.transaksi.filter(Boolean) : []
+      };
+    }
+
+    function activeSnapshot(deep = false) {
+      return {
+        bulan: state.bulanAktif || currentMonthKey(),
+        savedAt: new Date().toISOString(),
+        warga: deep ? copyValue(state.warga) : state.warga,
+        transaksi: deep ? copyValue(state.transaksi) : state.transaksi
+      };
+    }
+
+    function syncActiveHistory() {
+      if (!state.loaded || !state.warga.length) return;
+      const entry = activeSnapshot(true);
+      const index = state.riwayat.findIndex((item) => item && item.bulan === entry.bulan);
+      if (index >= 0) state.riwayat[index] = entry;
+      else state.riwayat.push(entry);
+      state.riwayat = state.riwayat
+        .filter((item) => item && item.bulan && Array.isArray(item.warga))
+        .sort((a, b) => String(b.bulan).localeCompare(String(a.bulan)))
+        .slice(0, 60);
+    }
+
+    function historyMonths() {
+      const map = new Map();
+      state.riwayat.forEach((entry) => {
+        if (entry && entry.bulan && Array.isArray(entry.warga)) map.set(entry.bulan, entry);
+      });
+      if (state.warga.length) {
+        const active = activeSnapshot(false);
+        map.set(active.bulan, active);
+      }
+      return Array.from(map.values()).sort((a, b) => String(b.bulan).localeCompare(String(a.bulan)));
+    }
+
+    function historyStats(entry) {
+      const warga = Array.isArray(entry.warga) ? entry.warga : [];
+      const sampah = warga.reduce((sum, w) => sum + num(w.masukSampah), 0);
+      const perelek = warga.reduce((sum, w) => sum + num(w.masukPerelek), 0);
+      const lunas = warga.filter((w) => statusOf(w) === "lunas").length;
+      return { warga: warga.length, sampah, perelek, total: sampah + perelek, lunas, kurang: warga.length - lunas };
+    }
+
+    function renderHistory() {
+      const months = historyMonths();
+      const meta = $("historyMeta");
+      const preview = $("historyPreview");
+      if (!months.length) {
+        meta.textContent = "Belum ada riwayat";
+        preview.innerHTML = '<p class="history-empty">Riwayat dibuat otomatis saat setoran disimpan.</p>';
+        return;
+      }
+
+      const allTime = months.reduce((sum, entry) => sum + historyStats(entry).total, 0);
+      meta.textContent = months.length + " bulan · " + formatShortRp(allTime) + " total";
+      preview.innerHTML = months.slice(0, 2).map((entry) => {
+        const stats = historyStats(entry);
+        const active = entry.bulan === state.bulanAktif;
+        return `
+          <div class="history-item">
+            <span class="history-item__month">${esc(monthTitle(entry.bulan))}${active ? '<span class="history-item__badge">Aktif</span>' : ""}</span>
+            <span class="history-item__total">${formatRp(stats.total)}</span>
+            <span class="history-item__meta">Sampah ${formatShortRp(stats.sampah)} · Perelek ${formatShortRp(stats.perelek)}</span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderHistoryDialog() {
+      const months = historyMonths();
+      const list = $("historyList");
+      if (!months.length) {
+        list.innerHTML = '<p class="history-empty">Belum ada riwayat bulan. Simpan setoran pertama untuk mulai mengisi riwayat.</p>';
+        return;
+      }
+
+      list.innerHTML = months.map((entry) => {
+        const stats = historyStats(entry);
+        const active = entry.bulan === state.bulanAktif;
+        return `
+          <article class="history-row">
+            <div class="history-row__top">
+              <div>
+                <h3 class="history-row__month">${esc(monthTitle(entry.bulan))}${active ? '<span class="history-item__badge">Aktif</span>' : ""}</h3>
+                <p class="history-row__meta">${stats.warga} warga · ${stats.lunas} lunas · ${stats.kurang} belum lunas</p>
+              </div>
+              <strong class="history-row__total">${formatRp(stats.total)}</strong>
+            </div>
+            <dl class="history-row__split">
+              <div><dt>Sampah</dt><dd>${formatRp(stats.sampah)}</dd></div>
+              <div><dt>Perelek</dt><dd>${formatRp(stats.perelek)}</dd></div>
+            </dl>
+          </article>`;
+      }).join("");
+    }
+
+    function openHistoryDialog() {
+      renderHistoryDialog();
+      if (!$("historyDialog").open) $("historyDialog").showModal();
+    }
+
+    function readStoredDb() {
+      try {
+        const raw = localStorage.getItem(DB_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (err) {
+        console.error(err);
+        return null;
+      }
+    }
+
+    function saveDb({ quiet = false } = {}) {
+      syncActiveHistory();
+      const payload = {
+        version: 1,
+        savedAt: new Date().toISOString(),
+        bulanAktif: state.bulanAktif || currentMonthKey(),
+        warga: state.warga,
+        transaksi: state.transaksi,
+        riwayat: state.riwayat
+      };
+
+      try {
+        localStorage.setItem(DB_KEY, JSON.stringify(payload));
+        state.updatedAt = new Date(payload.savedAt);
+        return true;
+      } catch (err) {
+        console.error(err);
+        if (!quiet) {
+          showToast("Data gagal disimpan di perangkat. Ekspor Excel untuk menjaga cadangan.", { tone: "error", duration: 8000 });
+        }
+        return false;
+      }
+    }
+
+    function recalculate() {
+      state.rekapSampah = state.warga.reduce((sum, w) => sum + num(w.masukSampah), 0);
+      state.rekapPerelek = state.warga.reduce((sum, w) => sum + num(w.masukPerelek), 0);
+      state.totalPendapatan = state.rekapSampah + state.rekapPerelek;
+
+      const today = localDateKey();
+      state.kasHariIni = state.transaksi.reduce((sum, trx) => {
+        const date = trx.tanggal || (trx.waktu ? localDateKey(trx.waktu) : "");
+        return date === today ? sum + num(trx.total) : sum;
+      }, 0);
+    }
+
+    function applyDb(db) {
+      if (!db || !Array.isArray(db.warga)) {
+        throw new Error("Struktur data tidak dikenali.");
+      }
+
+      const previousHistory = state.riwayat;
+      state.warga = db.warga.map(normalizeWarga).filter((w) => w && w.nama);
+      state.transaksi = Array.isArray(db.transaksi) ? db.transaksi.filter(Boolean) : [];
+      state.riwayat = Array.isArray(db.riwayat) ? db.riwayat.map(normalizeHistoryEntry).filter(Boolean) : [];
+      if (!state.riwayat.length && previousHistory.length) {
+        state.riwayat = previousHistory.filter((entry) => entry && entry.bulan && Array.isArray(entry.warga));
+      }
+      state.bulanAktif = /^\d{4}-\d{2}$/.test(String(db.bulanAktif || "")) ? db.bulanAktif : currentMonthKey();
+      state.aktif = null;
+      state.lastTrxId = null;
+      if ($("sheet").open) $("sheet").close();
+      hideToast();
+      state.updatedAt = db.savedAt ? new Date(db.savedAt) : new Date();
+      if (Number.isNaN(state.updatedAt.getTime())) state.updatedAt = new Date();
+      state.loaded = true;
+      recalculate();
+      render();
+    }
+
+    function bootData() {
+      const stored = readStoredDb();
+      if (stored) {
+        try {
+          applyDb(stored);
+          return;
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      if (window.SEED_KAS_RT && Array.isArray(window.SEED_KAS_RT.warga)) {
+        applyDb(window.SEED_KAS_RT);
+        saveDb({ quiet: true });
+        return;
+      }
+
+      state.bulanAktif = currentMonthKey();
+      state.loaded = true;
+      state.updatedAt = new Date();
+      recalculate();
+      render();
+    }
+
+    function render() {
+      $("kasHariIni").textContent = formatRp(state.kasHariIni);
+      $("statWarga").textContent = state.warga.length;
+
+      const belumLunas = state.warga.filter((w) => statusOf(w) === "kurang").length;
+      $("statBelum").textContent = belumLunas;
+      $("statBulan").textContent = window.matchMedia("(max-width: 380px)").matches
+        ? formatShortRp(state.totalPendapatan)
+        : formatRp(state.totalPendapatan);
+      $("statBulan").title = formatRp(state.totalPendapatan);
+      $("heroSub").textContent = "Rekap " + bulanLabel(state.bulanAktif)
+        + " · Sampah " + formatShortRp(state.rekapSampah)
+        + " · Perelek " + formatShortRp(state.rekapPerelek);
+      $("todayDate").textContent = dateFmt.format(new Date());
+      $("updatedAt").textContent = state.updatedAt ? "Tersimpan " + timeFmt.format(state.updatedAt) : "—";
+
+      renderFilters();
+      renderList();
+      renderHistory();
+    }
+
+    function renderFilters() {
+      const counts = { semua: state.warga.length, kurang: 0, lunas: 0 };
+      state.warga.forEach((w) => { counts[statusOf(w)] += 1; });
+
+      document.querySelectorAll(".filter").forEach((btn) => {
+        const key = btn.dataset.filter;
+        const counter = btn.querySelector("[data-count]");
+        if (counter) counter.textContent = counts[key] || 0;
+        btn.setAttribute("aria-pressed", String(state.filter === key));
+      });
+    }
+
+    function renderList() {
+      if (!state.loaded) return;
+
+      const list = filteredWarga();
+      const container = $("listWarga");
+      const meta = $("listMeta");
+      container.setAttribute("aria-busy", "false");
+
+      if (state.warga.length === 0) {
+        meta.textContent = "0 warga terdaftar";
+        container.innerHTML = `
+          <div class="state">
+            <span class="state__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19" />
+                <circle cx="10" cy="7.5" r="3.5" />
+                <path d="M17 11h4M19 9v4" />
+              </svg>
+            </span>
+            <h3>Belum ada warga terdaftar</h3>
+            <p>Impor file Data_Kas_RT.xlsx yang sudah disiapkan untuk mulai mencatat setoran.</p>
+            <button type="button" class="btn btn--secondary" data-retry>Impor Excel</button>
+          </div>`;
+        return;
+      }
+
+      meta.textContent = (state.query || state.filter !== "semua")
+        ? `${list.length} dari ${state.warga.length} warga`
+        : `${state.warga.length} warga terdaftar`;
+
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="state">
+            <span class="state__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4M8.5 11h5" />
+              </svg>
+            </span>
+            <h3>Tidak ada warga yang cocok</h3>
+            <p>Coba kata kunci lain atau tampilkan lagi seluruh daftar warga.</p>
+            <button type="button" class="btn btn--secondary" data-reset-list>Tampilkan semua warga</button>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(cardHtml).join("");
+    }
+
+    function cardHtml(w) {
+      const status = statusOf(w);
+      const paid = num(w.masukSampah);
+      const target = num(w.targetSampah);
+      const progress = target > 0 ? clamp(Math.round((paid / target) * 100), 0, 100) : 0;
+
+      let chipText = "Belum setor";
+      let chipClass = "chip--belum";
+      let barClass = "bar--belum";
+
+      if (status === "lunas") {
+        chipText = "Lunas";
+        chipClass = "chip--ok";
+        barClass = "bar--ok";
+      } else if (paid > 0) {
+        chipText = "Kurang " + formatShortRp(Math.max(target - paid, 0));
+        chipClass = "chip--saldo";
+        barClass = "bar--saldo";
+      }
+
+      const targetText = target > 0
+        ? "Sampah " + formatShortRp(paid) + " / " + formatShortRp(target)
+        : "Sampah " + formatShortRp(paid);
+
+      return `
+        <button type="button" class="warga" data-id="${esc(w.id)}">
+          <span class="avatar" aria-hidden="true">${esc(initials(w.nama))}</span>
+          <span class="warga__main">
+            <span class="warga__name">${esc(w.nama || "Tanpa nama")}</span>
+            <span class="warga__meta">${esc(w.nomor || "Tanpa nomor")} · ${esc(targetText)}</span>
+          </span>
+          <span class="warga__side">
+            <span class="chip ${chipClass}">${esc(chipText)}</span>
+            <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 6 6 6-6 6" />
+            </svg>
+          </span>
+          <span class="warga__bar" aria-hidden="true"><span class="${barClass}" style="width:${progress}%"></span></span>
+        </button>`;
+    }
+
+    function showSkeleton() {
+      const container = $("listWarga");
+      container.setAttribute("aria-busy", "true");
+      $("listMeta").textContent = "Memuat data warga…";
+      container.innerHTML = Array.from({ length: 3 }, () => `
+        <div class="skeleton-card">
+          <span class="sk-avatar"></span>
+          <span class="sk-lines"><span class="sk-line"></span><span class="sk-line"></span></span>
+        </div>`).join("");
+    }
+
+    function renderError() {
+      $("listMeta").textContent = "Data gagal dimuat";
+      $("updatedAt").textContent = "—";
+      $("listWarga").setAttribute("aria-busy", "false");
+      $("listWarga").innerHTML = `
+        <div class="state" role="alert">
+          <span class="state__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.3 4.3 2.9 17a2 2 0 0 0 1.7 3h14.8a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0Z" />
+              <path d="M12 9v4M12 16.5h.01" />
+            </svg>
+          </span>
+          <h3>Database belum bisa dibaca</h3>
+          <p>Impor file Excel yang valid. Pastikan sheet Warga dan nama kolomnya tidak diubah.</p>
+          <button type="button" class="btn btn--secondary" data-retry>Impor Excel</button>
+        </div>`;
+    }
+
+    function sheetRows(wb, names) {
+      const sheetName = wb.SheetNames.find((name) =>
+        names.some((wanted) => wanted.toLowerCase() === String(name).trim().toLowerCase())
+      );
+      if (!sheetName) return [];
+      return XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "", raw: true });
+    }
+
+    function rowValue(row, names) {
+      const normalize = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+      const wanted = names.map(normalize);
+      const key = Object.keys(row || {}).find((item) => wanted.includes(normalize(item)));
+      return key ? row[key] : "";
+    }
+
+    function textValue(value) {
+      if (value instanceof Date) return value.toISOString();
+      return String(value ?? "").trim();
+    }
+
+    function toMonthKey(value) {
+      if (value instanceof Date && !Number.isNaN(value.getTime())) {
+        return value.getFullYear() + "-" + String(value.getMonth() + 1).padStart(2, "0");
+      }
+      if (typeof value === "number" && XLSX.SSF) {
+        const parsed = XLSX.SSF.parse_date_code(value);
+        if (parsed) return parsed.y + "-" + String(parsed.m).padStart(2, "0");
+      }
+      const match = String(value ?? "").match(/^(\d{4})-(\d{1,2})/);
+      if (match) return match[1] + "-" + String(match[2]).padStart(2, "0");
+      const date = new Date(value);
+      if (!Number.isNaN(date.getTime())) {
+        return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+      }
+      return currentMonthKey();
+    }
+
+    function toIsoDate(value) {
+      if (value instanceof Date && !Number.isNaN(value.getTime())) return value.toISOString();
+      if (typeof value === "number" && XLSX.SSF) {
+        const parsed = XLSX.SSF.parse_date_code(value);
+        if (parsed) return new Date(parsed.y, parsed.m - 1, parsed.d, parsed.H || 0, parsed.M || 0).toISOString();
+      }
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? new Date().toISOString() : date.toISOString();
+    }
+
+    function parseWorkbook(wb) {
+      const rows = sheetRows(wb, ["Warga", "Data Warga"]);
+      if (!rows.length) throw new Error("Sheet Warga tidak ditemukan atau masih kosong.");
+
+      const weekRows = sheetRows(wb, ["Rincian Mingguan", "Rincian", "Mingguan"]);
+      const weekMap = new Map();
+      weekRows.forEach((row) => {
+        const id = textValue(rowValue(row, ["ID Warga", "ID", "rowNum"]));
+        if (!id) return;
+        const minggu = clamp(Math.round(parseAmount(rowValue(row, ["Minggu", "Week"]))), 1, 4);
+        if (!weekMap.has(id)) weekMap.set(id, new Map());
+        const byWeek = weekMap.get(id);
+        const current = byWeek.get(minggu) || { sampah: 0, perelek: 0 };
+        byWeek.set(minggu, {
+          sampah: current.sampah + parseAmount(rowValue(row, ["Sampah", "Uang Sampah"])),
+          perelek: current.perelek + parseAmount(rowValue(row, ["Perelek", "Uang Perelek"]))
+        });
+      });
+
+      const warga = [];
+      const seen = new Set();
+      rows.forEach((row, index) => {
+        const nama = textValue(rowValue(row, ["Nama", "Nama Warga", "nama"]));
+        if (!nama) return;
+
+        let id = textValue(rowValue(row, ["ID Warga", "ID", "rowNum"])) || String(index + 2);
+        if (seen.has(id)) id = id + "-" + (index + 2);
+        seen.add(id);
+
+        const byWeek = weekMap.get(id) || new Map();
+        const weeks = [1, 2, 3, 4].map((minggu) => {
+          const item = byWeek.get(minggu) || { sampah: 0, perelek: 0 };
+          return { minggu, sampah: num(item.sampah), perelek: num(item.perelek) };
+        });
+
+        const rawMasukSampah = rowValue(row, ["Masuk Sampah", "Total Sampah", "Sampah", "totalSampah"]);
+        const rawMasukPerelek = rowValue(row, ["Masuk Perelek", "Total Perelek", "Perelek", "totalPerelek"]);
+        const weekSampah = weeks.reduce((sum, item) => sum + item.sampah, 0);
+        const weekPerelek = weeks.reduce((sum, item) => sum + item.perelek, 0);
+        const masukSampah = String(rawMasukSampah).trim() === "" ? weekSampah : parseAmount(rawMasukSampah);
+        const masukPerelek = String(rawMasukPerelek).trim() === "" ? weekPerelek : parseAmount(rawMasukPerelek);
+
+        const diffSampah = masukSampah - weekSampah;
+        const diffPerelek = masukPerelek - weekPerelek;
+        weeks[0].sampah = Math.max(0, weeks[0].sampah + diffSampah);
+        weeks[0].perelek = Math.max(0, weeks[0].perelek + diffPerelek);
+
+        warga.push({
+          id,
+          rowNum: id,
+          nama,
+          blok: textValue(rowValue(row, ["Blok", "blok"])) || "Non-Blok",
+          no: textValue(rowValue(row, ["No Rumah", "Nomor", "No", "no"])),
+          targetSampah: parseAmount(rowValue(row, ["Target Sampah", "targetSampah"])),
+          targetPerelek: parseAmount(rowValue(row, ["Target Perelek", "targetPerelek"])),
+          masukSampah,
+          masukPerelek,
+          rincianMinggu: weeks,
+          noWa: textValue(rowValue(row, ["No WhatsApp", "WhatsApp", "noWa"]))
+        });
+      });
+
+      const transaksi = sheetRows(wb, ["Transaksi", "Riwayat"]).map((row, index) => {
+        const sampah = parseAmount(rowValue(row, ["Sampah", "Uang Sampah"]));
+        const perelek = parseAmount(rowValue(row, ["Perelek", "Uang Perelek"]));
+        const total = parseAmount(rowValue(row, ["Total", "Total Bayar"])) || sampah + perelek;
+        if (!sampah && !perelek && !total) return null;
+        const waktu = toIsoDate(rowValue(row, ["Waktu", "Tanggal"]));
+        return {
+          id: textValue(rowValue(row, ["ID Transaksi", "idTransaksi"])) || "TRX-IMPORT-" + index,
+          idWarga: textValue(rowValue(row, ["ID Warga", "idWarga"])),
+          nama: textValue(rowValue(row, ["Nama", "Nama Warga"])),
+          nomor: textValue(rowValue(row, ["No Rumah", "Nomor"])),
+          sampah,
+          perelek,
+          total,
+          waktu,
+          tanggal: localDateKey(waktu),
+          minggu: clamp(Math.round(parseAmount(rowValue(row, ["Minggu", "Week"]))) || 1, 1, 4)
+        };
+      }).filter(Boolean);
+
+      const rekapRows = sheetRows(wb, ["Rekap", "Ringkasan"]);
+      const bulanAktif = rekapRows.length
+        ? toMonthKey(rowValue(rekapRows[0], ["Bulan", "Bulan Aktif"]))
+        : currentMonthKey();
+
+      return { warga, transaksi, bulanAktif };
+    }
+
+    function monthLongName(value) {
+      const key = /^\d{4}-\d{2}$/.test(String(value || "")) ? String(value) : currentMonthKey();
+      const [year, month] = key.split("-").map(Number);
+      const name = new Date(year, month - 1, 1).toLocaleDateString("id-ID", { month: "long" });
+      return name.charAt(0).toUpperCase() + name.slice(1);
+    }
+
+    function buildBackupSheets(wb) {
+      const wargaRows = state.warga.map((w) => {
+        const sisa = Math.max(num(w.targetSampah) - num(w.masukSampah), 0);
+        return {
+          "ID Warga": w.id,
+          "Nama": w.nama,
+          "Blok": w.blok || "Non-Blok",
+          "No Rumah": w.no,
+          "Target Sampah": num(w.targetSampah),
+          "Target Perelek": num(w.targetPerelek),
+          "Masuk Sampah": num(w.masukSampah),
+          "Masuk Perelek": num(w.masukPerelek),
+          "Sisa Sampah": sisa,
+          "Status": statusOf(w) === "lunas" ? "Lunas" : "Belum lunas",
+          "No WhatsApp": w.noWa || ""
+        };
+      });
+
+      const weekRows = [];
+      state.warga.forEach((w) => {
+        (w.minggu || []).forEach((item) => {
+          weekRows.push({
+            "ID Warga": w.id,
+            "Nama": w.nama,
+            "Minggu": num(item.minggu),
+            "Sampah": num(item.sampah),
+            "Perelek": num(item.perelek)
+          });
+        });
+      });
+
+      const transactionRows = state.transaksi.map((trx) => ({
+        "ID Transaksi": trx.id,
+        "Waktu": trx.waktu ? new Date(trx.waktu).toLocaleString("id-ID") : "",
+        "ID Warga": trx.idWarga,
+        "Nama": trx.nama,
+        "Sampah": num(trx.sampah),
+        "Perelek": num(trx.perelek),
+        "Total": num(trx.total)
+      }));
+
+      const rekapRows = [{
+        "Bulan": state.bulanAktif || currentMonthKey(),
+        "Tanggal Dibuat": new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }),
+        "Jumlah Warga": state.warga.length,
+        "Total Sampah": state.rekapSampah,
+        "Total Perelek": state.rekapPerelek,
+        "Total Pendapatan": state.totalPendapatan,
+        "Belum Lunas": state.warga.filter((w) => statusOf(w) === "kurang").length
+      }];
+
+      const wsWarga = XLSX.utils.json_to_sheet(wargaRows);
+      wsWarga["!cols"] = [
+        { wch: 10 }, { wch: 24 }, { wch: 11 }, { wch: 10 }, { wch: 14 },
+        { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 13 }, { wch: 14 }, { wch: 16 }
+      ];
+      wsWarga["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: wargaRows.length, c: 10 } }) };
+      XLSX.utils.book_append_sheet(wb, wsWarga, "Warga");
+
+      const wsWeeks = XLSX.utils.json_to_sheet(weekRows);
+      wsWeeks["!cols"] = [{ wch: 10 }, { wch: 24 }, { wch: 9 }, { wch: 14 }, { wch: 14 }];
+      XLSX.utils.book_append_sheet(wb, wsWeeks, "Rincian Mingguan");
+
+      const wsTransactions = XLSX.utils.json_to_sheet(transactionRows, {
+        header: ["ID Transaksi", "Waktu", "ID Warga", "Nama", "Sampah", "Perelek", "Total"]
+      });
+      wsTransactions["!cols"] = [{ wch: 22 }, { wch: 22 }, { wch: 10 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
+      XLSX.utils.book_append_sheet(wb, wsTransactions, "Transaksi");
+
+      const wsRekap = XLSX.utils.json_to_sheet(rekapRows);
+      wsRekap["!cols"] = [{ wch: 12 }, { wch: 22 }, { wch: 14 }, { wch: 15 }, { wch: 15 }, { wch: 17 }, { wch: 14 }];
+      XLSX.utils.book_append_sheet(wb, wsRekap, "Rekap");
+
+      const petunjuk = [
+        ["PETUNJUK LAPORAN KAS RT"],
+        [""],
+        ["1. File ini berisi laporan bulanan Sampah atau Perelek."],
+        ["2. Sheet laporan bisa dicetak atau dibagikan apa adanya."],
+        ["3. Sheet data cadangan (Warga, Rincian Mingguan, Transaksi, Rekap) disimpan tersembunyi."],
+        ["4. Jangan mengubah nama kolom pada baris pertama sheet cadangan."],
+        ["5. Untuk memakai data ini lagi di aplikasi, pilih Impor dan buka file ini."],
+        ["6. Setelah impor, perubahan baru disimpan di browser perangkat."],
+        ["7. Ekspor berikutnya menghasilkan 2 file: laporan Sampah dan laporan Perelek."],
+        [""],
+        ["Bulan aktif", state.bulanAktif || currentMonthKey()],
+        ["Dibuat", new Date().toLocaleString("id-ID")]
+      ];
+      const wsPetunjuk = XLSX.utils.aoa_to_sheet(petunjuk);
+      wsPetunjuk["!cols"] = [{ wch: 78 }];
+      XLSX.utils.book_append_sheet(wb, wsPetunjuk, "Petunjuk");
+
+      return ["Warga", "Rincian Mingguan", "Transaksi", "Rekap", "Petunjuk"];
+    }
+
+    function buildReportSheet(kind) {
+      const isSampah = kind === "sampah";
+      const ws = {};
+      const thin = { style: "thin", color: { rgb: "A7B4B0" } };
+      const line = { top: thin, bottom: thin, left: thin, right: thin };
+      const border = { top: thin, bottom: thin, left: thin, right: thin };
+      const medium = { style: "medium", color: { rgb: "06525C" } };
+
+      const titleStyle = {
+        font: { name: "Calibri", sz: 14, bold: true, color: { rgb: "043B42" } },
+        alignment: { horizontal: "center", vertical: "center" }
+      };
+      const subStyle = {
+        font: { name: "Calibri", sz: 12, bold: true, color: { rgb: "043B42" } },
+        alignment: { horizontal: "center", vertical: "center" }
+      };
+      const headerStyle = {
+        font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "043B42" } },
+        fill: { fgColor: { rgb: "E6F0ED" } },
+        alignment: { horizontal: "center", vertical: "center", wrapText: true },
+        border: line
+      };
+      const centerStyle = {
+        font: { name: "Calibri", sz: 10 },
+        alignment: { horizontal: "center", vertical: "center" },
+        border: line
+      };
+      const nameStyle = {
+        font: { name: "Calibri", sz: 10 },
+        alignment: { horizontal: "left", vertical: "center" },
+        border: line
+      };
+      const numberStyle = {
+        font: { name: "Calibri", sz: 10 },
+        alignment: { horizontal: "right", vertical: "center" },
+        border: line
+      };
+      const totalStyle = {
+        font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "043B42" } },
+        fill: { fgColor: { rgb: "E6F0ED" } },
+        alignment: { horizontal: "right", vertical: "center" },
+        border: { top: medium, bottom: border.bottom, left: border.left, right: border.right }
+      };
+
+      const byNo = new Map();
+      const extras = [];
+      state.warga.forEach((w) => {
+        const rawNo = String(w.no ?? "").trim();
+        const houseNo = /^\d+$/.test(rawNo) ? Number(rawNo) : 0;
+        if (!(houseNo > 0)) {
+          extras.push(w);
+          return;
+        }
+        if (!byNo.has(houseNo)) byNo.set(houseNo, []);
+        byNo.get(houseNo).push(w);
+      });
+
+      const maxNo = byNo.size ? Math.max(...byNo.keys()) : 0;
+      const rows = [];
+      for (let houseNo = 1; houseNo <= maxNo; houseNo += 1) {
+        const group = byNo.get(houseNo) || [];
+        if (group.length) {
+          group.forEach((w, index) => rows.push({ no: index === 0 ? houseNo : "", warga: w }));
+        } else {
+          rows.push({ no: houseNo, warga: null });
+        }
+      }
+      extras.forEach((w) => rows.push({ no: String(w.no ?? "").trim(), warga: w }));
+
+      const lastRow = 4 + rows.length;
+      ws["!ref"] = XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: lastRow, c: 7 } });
+      ws["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 7 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 7 } },
+        { s: { r: 2, c: 0 }, e: { r: 2, c: 7 } },
+        { s: { r: lastRow, c: 1 }, e: { r: lastRow, c: 6 } }
+      ];
+
+      function setCell(row, col, value, style, format) {
+        const cell = { t: typeof value === "number" ? "n" : "s", v: value === undefined || value === null ? "" : value };
+        if (style) cell.s = style;
+        if (format) cell.z = format;
+        ws[XLSX.utils.encode_cell({ r: row, c: col })] = cell;
+      }
+
+      const monthKey = state.bulanAktif || currentMonthKey();
+      const year = Number(monthKey.slice(0, 4));
+      setCell(0, 0, isSampah ? "PENDAPATAN UANG KEBERSIHAN" : "PENDAPATAN UANG PERELEK", titleStyle);
+      setCell(1, 0, "KP MEKARSARI RT03/RW04", subStyle);
+      setCell(2, 0, "BULAN " + monthLongName(monthKey).toUpperCase() + " TAHUN " + year, subStyle);
+
+      ["NO", "NAMA", "BLOK", "MINGGU KE 1", "MINGGU KE 2", "MINGGU KE 3", "MINGGU KE 4", "TOTAL"]
+        .forEach((label, col) => setCell(3, col, label, headerStyle));
+
+      let grandTotal = 0;
+      rows.forEach((entry, index) => {
+        const row = 4 + index;
+        const w = entry.warga;
+        const weekly = w
+          ? [1, 2, 3, 4].map((week) => {
+            const item = (w.minggu || []).find((paid) => num(paid.minggu) === week);
+            return item ? num(isSampah ? item.sampah : item.perelek) : 0;
+          })
+          : [0, 0, 0, 0];
+        const rowTotal = w ? num(isSampah ? w.masukSampah : w.masukPerelek) : 0;
+        grandTotal += rowTotal;
+
+        setCell(row, 0, entry.no, centerStyle);
+        setCell(row, 1, w ? (w.nama || "") : "", nameStyle);
+        setCell(row, 2, w && !/^non[\s-]?blok$/i.test(String(w.blok || "")) ? (w.blok || "") : "", centerStyle);
+        weekly.forEach((value, col) => setCell(row, 3 + col, value, numberStyle, "#,##0;;"));
+        setCell(row, 7, rowTotal, { ...numberStyle, font: { name: "Calibri", sz: 10, bold: true } }, "#,##0;;");
+      });
+
+      setCell(lastRow, 0, "", totalStyle);
+      setCell(lastRow, 1, "TOTAL", totalStyle);
+      setCell(lastRow, 2, "", totalStyle);
+      [3, 4, 5, 6].forEach((col) => setCell(lastRow, col, "", totalStyle));
+      setCell(lastRow, 7, grandTotal, totalStyle, "#,##0");
+
+      ws["!cols"] = [{ wch: 6 }, { wch: 24 }, { wch: 12 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 14 }, { wch: 15 }];
+      ws["!rows"] = Array.from({ length: lastRow + 1 }, (_, index) => {
+        if (index === 0) return { hpt: 28 };
+        if (index === 1 || index === 2) return { hpt: 20 };
+        if (index === 3) return { hpt: 30 };
+        return { hpt: 18 };
+      });
+      ws["!margins"] = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
+
+      return ws;
+    }
+
+    function buildReportWorkbook(kind) {
+      const wb = XLSX.utils.book_new();
+      const reportName = kind === "sampah" ? "Sampah" : "Perelek";
+      XLSX.utils.book_append_sheet(wb, buildReportSheet(kind), reportName);
+      const hiddenNames = buildBackupSheets(wb);
+      wb.Workbook = {
+        Sheets: wb.SheetNames.map((name) => ({ name, Hidden: hiddenNames.includes(name) ? 1 : 0 }))
+      };
+      return wb;
+    }
+
+    function exportReports() {
+      if (!window.XLSX) {
+        showToast("Pustaka Excel belum termuat. Periksa folder vendor.", { tone: "error", duration: 8000 });
+        return;
+      }
+      if (!state.warga.length) {
+        showToast("Belum ada data warga untuk diekspor.", { tone: "error", duration: 6000 });
+        return;
+      }
+
+      const monthKey = state.bulanAktif || currentMonthKey();
+      const year = Number(monthKey.slice(0, 4));
+      const monthName = monthLongName(monthKey);
+      const suffix = monthName + "_" + year + ".xlsx";
+
+      try {
+        const wbSampah = buildReportWorkbook("sampah");
+        XLSX.writeFile(wbSampah, "Pendapatan_Sampah_" + suffix, { compression: true });
+        const wbPerelek = buildReportWorkbook("perelek");
+        XLSX.writeFile(wbPerelek, "Pendapatan_Perelek_" + suffix, { compression: true });
+        showToast("2 file laporan dibuat: Sampah dan Perelek. Jika browser meminta izin, pilih Izinkan.", { duration: 8000 });
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membuat laporan Excel. Coba lagi.", { tone: "error", duration: 8000 });
+      }
+    }
+
+    function historyCell(ws, row, col, value, style, format) {
+      const address = XLSX.utils.encode_cell({ r: row, c: col });
+      if (!ws[address]) ws[address] = { t: typeof value === "number" ? "n" : "s", v: value ?? "" };
+      if (style) ws[address].s = { ...(ws[address].s || {}), ...style };
+      if (format) ws[address].z = format;
+    }
+
+    function historyGrid(ws, startRow, endRow, startCol, endCol) {
+      const line = { style: "thin", color: { rgb: "A7B4B0" } };
+      for (let row = startRow; row <= endRow; row += 1) {
+        for (let col = startCol; col <= endCol; col += 1) {
+          const address = XLSX.utils.encode_cell({ r: row, c: col });
+          if (!ws[address]) ws[address] = { t: "s", v: "" };
+          ws[address].s = {
+            font: { name: "Calibri", sz: 10 },
+            ...(ws[address].s || {}),
+            border: { top: line, bottom: line, left: line, right: line }
+          };
+        }
+      }
+    }
+
+    function historyHeader(ws, row, count) {
+      const line = { style: "thin", color: { rgb: "A7B4B0" } };
+      for (let col = 0; col < count; col += 1) {
+        historyCell(ws, row, col, ws[XLSX.utils.encode_cell({ r: row, c: col })]?.v ?? "", {
+          font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "043B42" } },
+          fill: { fgColor: { rgb: "E6F0ED" } },
+          alignment: { horizontal: "center", vertical: "center", wrapText: true },
+          border: { top: line, bottom: line, left: line, right: line }
+        });
+      }
+    }
+
+    function historyNumberFormats(ws, startRow, endRow, columns, format = "#,##0") {
+      for (let row = startRow; row <= endRow; row += 1) {
+        columns.forEach((col) => {
+          const cell = ws[XLSX.utils.encode_cell({ r: row, c: col })];
+          if (cell) cell.z = format;
+        });
+      }
+    }
+
+    function buildHistoryWorkbook(months) {
+      const wb = XLSX.utils.book_new();
+      const titleStyle = {
+        font: { name: "Calibri", sz: 14, bold: true, color: { rgb: "043B42" } },
+        alignment: { horizontal: "center", vertical: "center" }
+      };
+      const subStyle = {
+        font: { name: "Calibri", sz: 11, bold: true, color: { rgb: "043B42" } },
+        alignment: { horizontal: "center", vertical: "center" }
+      };
+      const totalStyle = {
+        font: { name: "Calibri", sz: 10, bold: true, color: { rgb: "043B42" } },
+        fill: { fgColor: { rgb: "E6F0ED" } },
+        alignment: { vertical: "center" },
+        border: { top: { style: "medium", color: { rgb: "06525C" } } }
+      };
+
+      const summaryRows = months.map((entry) => {
+        const stats = historyStats(entry);
+        return {
+          label: monthTitle(entry.bulan),
+          warga: stats.warga,
+          sampah: stats.sampah,
+          perelek: stats.perelek,
+          total: stats.total,
+          lunas: stats.lunas,
+          kurang: stats.kurang
+        };
+      });
+      const sum = summaryRows.reduce((acc, row) => ({
+        warga: acc.warga + row.warga,
+        sampah: acc.sampah + row.sampah,
+        perelek: acc.perelek + row.perelek,
+        total: acc.total + row.total,
+        lunas: acc.lunas + row.lunas,
+        kurang: acc.kurang + row.kurang
+      }), { warga: 0, sampah: 0, perelek: 0, total: 0, lunas: 0, kurang: 0 });
+
+      const summaryAoa = [
+        ["RIWAYAT KAS RT"],
+        ["KP MEKARSARI RT03/RW04"],
+        [""],
+        ["BULAN", "JUMLAH WARGA", "TOTAL SAMPAH", "TOTAL PERELEK", "TOTAL PENDAPATAN", "LUNAS", "BELUM LUNAS"],
+        ...summaryRows.map((row) => [row.label, row.warga, row.sampah, row.perelek, row.total, row.lunas, row.kurang]),
+        ["TOTAL", "", sum.sampah, sum.perelek, sum.total, sum.lunas, sum.kurang]
+      ];
+      const wsSummary = XLSX.utils.aoa_to_sheet(summaryAoa);
+      const totalRow = 4 + summaryRows.length;
+      wsSummary["!merges"] = [
+        { s: { r: 0, c: 0 }, e: { r: 0, c: 6 } },
+        { s: { r: 1, c: 0 }, e: { r: 1, c: 6 } }
+      ];
+      wsSummary["!cols"] = [{ wch: 24 }, { wch: 14 }, { wch: 16 }, { wch: 16 }, { wch: 19 }, { wch: 10 }, { wch: 14 }];
+      wsSummary["!rows"] = [{ hpt: 28 }, { hpt: 20 }, { hpt: 8 }, { hpt: 30 }].concat(
+        months.map(() => ({ hpt: 18 })),
+        [{ hpt: 20 }]
+      );
+      historyGrid(wsSummary, 3, totalRow, 0, 6);
+      historyHeader(wsSummary, 3, 7);
+      historyNumberFormats(wsSummary, 4, totalRow, [1, 5, 6], "0");
+      historyNumberFormats(wsSummary, 4, totalRow, [2, 3, 4], "#,##0");
+      [0, 1, 2, 3, 4, 5, 6].forEach((col) => {
+        historyCell(wsSummary, totalRow, col, wsSummary[XLSX.utils.encode_cell({ r: totalRow, c: col })]?.v ?? "", totalStyle);
+      });
+      historyCell(wsSummary, 0, 0, "RIWAYAT KAS RT", titleStyle);
+      historyCell(wsSummary, 1, 0, "KP MEKARSARI RT03/RW04", subStyle);
+      XLSX.utils.book_append_sheet(wb, wsSummary, "Riwayat");
+
+      const detailRows = [];
+      months.forEach((entry) => {
+        entry.warga.forEach((w) => {
+          detailRows.push({
+            "BULAN": monthTitle(entry.bulan),
+            "NO": w.no ?? "",
+            "NAMA": w.nama || "",
+            "BLOK": w.blok || "",
+            "TARGET SAMPAH": num(w.targetSampah),
+            "MASUK SAMPAH": num(w.masukSampah),
+            "TARGET PERELEK": num(w.targetPerelek),
+            "MASUK PERELEK": num(w.masukPerelek),
+            "TOTAL": num(w.masukSampah) + num(w.masukPerelek)
+          });
+        });
+      });
+      const detailHeader = ["BULAN", "NO", "NAMA", "BLOK", "TARGET SAMPAH", "MASUK SAMPAH", "TARGET PERELEK", "MASUK PERELEK", "TOTAL"];
+      const wsDetail = XLSX.utils.json_to_sheet(detailRows, { header: detailHeader });
+      wsDetail["!cols"] = [{ wch: 22 }, { wch: 7 }, { wch: 24 }, { wch: 12 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+      wsDetail["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(detailRows.length, 1), c: 8 } }) };
+      historyGrid(wsDetail, 0, Math.max(detailRows.length, 1), 0, 8);
+      historyHeader(wsDetail, 0, 9);
+      historyNumberFormats(wsDetail, 1, detailRows.length, [4, 5, 6, 7, 8]);
+      XLSX.utils.book_append_sheet(wb, wsDetail, "Rincian Bulanan");
+
+      const weekRows = [];
+      months.forEach((entry) => {
+        entry.warga.forEach((w) => {
+          [1, 2, 3, 4].forEach((week) => {
+            const item = (w.minggu || []).find((paid) => num(paid.minggu) === week);
+            const sampah = item ? num(item.sampah) : 0;
+            const perelek = item ? num(item.perelek) : 0;
+            weekRows.push({
+              "BULAN": monthTitle(entry.bulan),
+              "NO": w.no ?? "",
+              "NAMA": w.nama || "",
+              "MINGGU": week,
+              "SAMPAH": sampah,
+              "PERELEK": perelek,
+              "TOTAL": sampah + perelek
+            });
+          });
+        });
+      });
+      const weekHeader = ["BULAN", "NO", "NAMA", "MINGGU", "SAMPAH", "PERELEK", "TOTAL"];
+      const wsWeeks = XLSX.utils.json_to_sheet(weekRows, { header: weekHeader });
+      wsWeeks["!cols"] = [{ wch: 22 }, { wch: 7 }, { wch: 24 }, { wch: 9 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+      wsWeeks["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(weekRows.length, 1), c: 6 } }) };
+      historyGrid(wsWeeks, 0, Math.max(weekRows.length, 1), 0, 6);
+      historyHeader(wsWeeks, 0, 7);
+      historyNumberFormats(wsWeeks, 1, weekRows.length, [3, 4, 5, 6]);
+      XLSX.utils.book_append_sheet(wb, wsWeeks, "Rincian Mingguan");
+
+      const transactionRows = [];
+      months.forEach((entry) => {
+        (entry.transaksi || []).forEach((trx) => {
+          const waktu = trx.waktu ? new Date(trx.waktu) : null;
+          transactionRows.push({
+            "BULAN": monthTitle(entry.bulan),
+            "WAKTU": waktu && !Number.isNaN(waktu.getTime()) ? waktu.toLocaleString("id-ID") : "",
+            "ID TRANSAKSI": trx.id || "",
+            "ID WARGA": trx.idWarga || "",
+            "NAMA": trx.nama || "",
+            "SAMPAH": num(trx.sampah),
+            "PERELEK": num(trx.perelek),
+            "TOTAL": num(trx.total)
+          });
+        });
+      });
+      const transactionHeader = ["BULAN", "WAKTU", "ID TRANSAKSI", "ID WARGA", "NAMA", "SAMPAH", "PERELEK", "TOTAL"];
+      const wsTransactions = XLSX.utils.json_to_sheet(transactionRows, { header: transactionHeader });
+      wsTransactions["!cols"] = [{ wch: 22 }, { wch: 22 }, { wch: 22 }, { wch: 11 }, { wch: 24 }, { wch: 14 }, { wch: 14 }, { wch: 14 }];
+      wsTransactions["!autofilter"] = { ref: XLSX.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: Math.max(transactionRows.length, 1), c: 7 } }) };
+      historyGrid(wsTransactions, 0, Math.max(transactionRows.length, 1), 0, 7);
+      historyHeader(wsTransactions, 0, 8);
+      historyNumberFormats(wsTransactions, 1, transactionRows.length, [5, 6, 7]);
+      XLSX.utils.book_append_sheet(wb, wsTransactions, "Transaksi");
+
+      const petunjuk = [
+        ["PETUNJUK RIWAYAT KAS RT"],
+        [""],
+        ["1. Sheet Riwayat berisi ringkasan semua bulan yang tersimpan di aplikasi."],
+        ["2. Sheet Rincian Bulanan memuat target dan setoran tiap warga per bulan."],
+        ["3. Sheet Rincian Mingguan memuat setoran minggu 1 sampai 4."],
+        ["4. Sheet Transaksi memuat riwayat setoran dari aplikasi."],
+        ["5. File ini untuk laporan dan arsip; untuk cadangan penuh gunakan tombol Ekspor Excel."],
+        [""],
+        ["Jumlah bulan", months.length],
+        ["Dibuat", new Date().toLocaleString("id-ID")]
+      ];
+      const wsPetunjuk = XLSX.utils.aoa_to_sheet(petunjuk);
+      wsPetunjuk["!cols"] = [{ wch: 82 }];
+      historyCell(wsPetunjuk, 0, 0, "PETUNJUK RIWAYAT KAS RT", {
+        font: { name: "Calibri", sz: 14, bold: true, color: { rgb: "043B42" } }
+      });
+      XLSX.utils.book_append_sheet(wb, wsPetunjuk, "Petunjuk");
+
+      return wb;
+    }
+
+    function exportHistoryWorkbook() {
+      if (!window.XLSX) {
+        showToast("Pustaka Excel belum termuat. Periksa folder vendor.", { tone: "error", duration: 8000 });
+        return;
+      }
+      const months = historyMonths();
+      if (!months.length) {
+        showToast("Belum ada riwayat bulan untuk diekspor.", { tone: "error", duration: 6000 });
+        return;
+      }
+
+      try {
+        const wb = buildHistoryWorkbook(months);
+        const first = months[months.length - 1].bulan;
+        const last = months[0].bulan;
+        const stamp = first === last ? first : first + "_sd_" + last;
+        XLSX.writeFile(wb, "Riwayat_Kas_RT_" + stamp + ".xlsx", { compression: true });
+        showToast("Riwayat " + months.length + " bulan berhasil diekspor.", { duration: 7000 });
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membuat file riwayat. Coba lagi.", { tone: "error", duration: 8000 });
+      }
+    }
+
+    function nextMonthKey(value) {
+      const key = /^\d{4}-\d{2}$/.test(String(value || "")) ? String(value) : currentMonthKey();
+      const [year, month] = key.split("-").map(Number);
+      const next = new Date(year, month, 1);
+      return next.getFullYear() + "-" + String(next.getMonth() + 1).padStart(2, "0");
+    }
+
+    async function startNewMonth() {
+      if (!state.warga.length) {
+        showToast("Impor data warga sebelum memulai bulan baru.", { tone: "error", duration: 6000 });
+        return;
+      }
+
+      const active = state.bulanAktif || currentMonthKey();
+      const next = nextMonthKey(active);
+      const ok = await askConfirm({
+        title: "Mulai bulan baru?",
+        text: "Rekap " + monthTitle(active) + " disimpan ke riwayat. Setoran " + monthTitle(next)
+          + " dimulai dari Rp0; data warga dan target tetap.",
+        confirmLabel: "Mulai " + monthTitle(next),
+        danger: false
+      });
+      if (!ok) return;
+
+      const previous = {
+        bulanAktif: state.bulanAktif,
+        warga: state.warga,
+        transaksi: state.transaksi,
+        riwayat: state.riwayat,
+        lastTrxId: state.lastTrxId
+      };
+      syncActiveHistory();
+      state.bulanAktif = next;
+      state.warga = state.warga.map((w) => ({ ...w, masukSampah: 0, masukPerelek: 0, minggu: [] }));
+      state.transaksi = [];
+      state.lastTrxId = null;
+      state.filter = "semua";
+      state.query = "";
+      $("searchInput").value = "";
+      $("btnClearSearch").hidden = true;
+      state.updatedAt = new Date();
+
+      if (!saveDb({ quiet: true })) {
+        state.bulanAktif = previous.bulanAktif;
+        state.warga = previous.warga;
+        state.transaksi = previous.transaksi;
+        state.riwayat = previous.riwayat;
+        state.lastTrxId = previous.lastTrxId;
+        recalculate();
+        render();
+        showToast("Gagal memulai bulan baru. Data lama tetap dipakai.", { tone: "error", duration: 8000 });
+        return;
+      }
+
+      recalculate();
+      render();
+      renderHistoryDialog();
+      showToast("Bulan baru dimulai: " + monthTitle(next) + ". Rekap " + monthTitle(active) + " tersimpan di riwayat.", { duration: 8000 });
+    }
+
+    async function importExcel(file) {
+      if (!file || state.importBusy) return;
+      if (!window.XLSX) {
+        showToast("Pustaka Excel belum termuat. Periksa folder vendor.", { tone: "error", duration: 8000 });
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showToast("Ukuran file terlalu besar. Maksimal 8 MB.", { tone: "error", duration: 7000 });
+        return;
+      }
+
+      state.importBusy = true;
+      try {
+        const wb = XLSX.read(await file.arrayBuffer(), { type: "array", cellDates: true });
+        const db = parseWorkbook(wb);
+        if (!db.warga.length) throw new Error("Tidak ada baris warga yang bisa dibaca.");
+
+        const ok = await askConfirm({
+          title: "Impor data Excel?",
+          text: "Data lokal saat ini (" + state.warga.length + " warga) akan diganti dengan "
+            + db.warga.length + " warga dari file " + file.name + ". Ekspor data lama dulu jika perlu.",
+          confirmLabel: "Impor dan ganti",
+          danger: true
+        });
+        if (!ok) return;
+
+        applyDb({ ...db, savedAt: new Date().toISOString() });
+        saveDb({ quiet: true });
+        showToast(db.warga.length + " warga berhasil diimpor dari Excel.", { duration: 7000 });
+      } catch (err) {
+        console.error(err);
+        showToast(err.message || "File Excel gagal dibaca.", { tone: "error", duration: 9000 });
+      } finally {
+        state.importBusy = false;
+        $("fileExcel").value = "";
+      }
+    }
+
+    function parseMoney(value) {
+      return num(String(value || "").replace(/\D/g, ""));
+    }
+
+    function formatMoneyInput(el) {
+      const digits = el.value.replace(/\D/g, "").slice(0, 9);
+      el.value = digits ? Number(digits).toLocaleString("id-ID") : "";
+    }
+
+    function syncChips(target, value, hasValue) {
+      document.querySelectorAll('.chip-amount[data-target="' + target + '"]').forEach((btn) => {
+        const amount = num(btn.dataset.amount);
+        btn.setAttribute("aria-pressed", String(hasValue && amount === value));
+      });
+    }
+
+    function uniqueChips(items) {
+      const seen = new Set();
+      return items.filter((item) => {
+        if (seen.has(item.value)) return false;
+        seen.add(item.value);
+        return true;
+      }).slice(0, 4);
+    }
+
+    function renderChips(containerId, target, w) {
+      const paid = num(w["masuk" + target]);
+      const goal = num(w["target" + target]);
+      const remaining = Math.max(goal - paid, 0);
+      let items;
+
+      if (target === "Sampah") {
+        const extra = goal >= 40000 ? 10000 : 5000;
+        items = [{ value: 0, label: "Rp0" }];
+        if (remaining > 0 && remaining !== goal) {
+          items.push({ value: remaining, label: "Sisa " + formatShortRp(remaining) });
+        }
+        if (goal > 0) {
+          items.push({ value: goal, label: "Target " + formatShortRp(goal) });
+          items.push({ value: goal * 2, label: "2 bulan " + formatShortRp(goal * 2) });
+          if (items.length < 4) items.push({ value: extra, label: formatShortRp(extra) });
+        } else {
+          items.push({ value: extra, label: formatShortRp(extra) });
+          items.push({ value: extra * 2, label: formatShortRp(extra * 2) });
+          items.push({ value: extra * 4, label: formatShortRp(extra * 4) });
+        }
+      } else {
+        items = [
+          { value: 0, label: "Rp0" },
+          { value: 5000, label: "5rb" },
+          { value: goal || 10000, label: "Target " + formatShortRp(goal || 10000) },
+          { value: (goal || 10000) * 2, label: formatShortRp((goal || 10000) * 2) }
+        ];
+      }
+
+      $(containerId).innerHTML = uniqueChips(items).map((item) => `
+        <button type="button" class="chip-amount" data-target="${target.toLowerCase()}" data-amount="${item.value}" aria-pressed="false">
+          ${esc(item.label)}
+        </button>`).join("");
+    }
+
+    function renderWeeks(w) {
+      const wrap = $("mWeeks");
+      const list = $("weeksList");
+      const weeks = Array.isArray(w.minggu) ? w.minggu : [];
+
+      if (!weeks.length) {
+        wrap.hidden = true;
+        list.innerHTML = "";
+        return;
+      }
+
+      wrap.hidden = false;
+      list.innerHTML = weeks.map((item) => {
+        const paid = num(item.sampah) > 0 || num(item.perelek) > 0;
+        const total = num(item.sampah) + num(item.perelek);
+        const label = "Minggu " + item.minggu + ": sampah " + formatRp(item.sampah) + ", perelek " + formatRp(item.perelek);
+        return `
+          <div class="week${paid ? " week--paid" : ""}" title="${esc(label)}">
+            <span>M${esc(item.minggu)}</span>
+            <strong>${paid ? esc(formatShortRp(total)) : "—"}</strong>
+          </div>`;
+      }).join("");
+    }
+
+    function bukaModal(id) {
+      const w = state.warga.find((item) => String(item.id) === String(id));
+      if (!w) return;
+
+      state.aktif = w;
+      const status = statusOf(w);
+      const paid = num(w.masukSampah);
+      const target = num(w.targetSampah);
+      const perelek = num(w.masukPerelek);
+      const targetPerelek = num(w.targetPerelek);
+
+      $("mNoRumah").textContent = w.nomor || "Tanpa nomor";
+      $("mNamaWarga").textContent = w.nama || "Tanpa nama";
+      $("mStatus").textContent = status === "lunas"
+        ? "Lunas bulan ini"
+        : paid <= 0
+          ? "Belum setor"
+          : "Kurang " + formatRp(Math.max(target - paid, 0));
+      $("mSaldo").textContent = formatRp(perelek);
+      $("mSaldoNote").textContent = target > 0
+        ? "Sampah bulan ini " + formatRp(paid) + " dari target " + formatRp(target) + "."
+        : "Sampah belum punya target untuk bulan ini.";
+
+      $("sampahTarget").textContent = target > 0
+        ? "Target " + formatShortRp(target) + " / bulan"
+        : "Sukarela";
+      $("perelekTarget").textContent = targetPerelek > 0
+        ? "Target " + formatShortRp(targetPerelek) + " / bulan"
+        : "Sukarela";
+
+      renderChips("chipsSampah", "Sampah", w);
+      renderChips("chipsPerelek", "Perelek", w);
+      renderWeeks(w);
+
+      $("inputSampah").value = "";
+      $("inputPerelek").value = "";
+      clearFormError();
+      updatePreview();
+
+      const sheet = $("sheet");
+      if (!sheet.open) sheet.showModal();
+    }
+
+    function updatePreview() {
+      const sampah = parseMoney($("inputSampah").value);
+      const perelek = parseMoney($("inputPerelek").value);
+      const total = sampah + perelek;
+
+      $("previewTotal").textContent = formatRp(total);
+
+      let note = "Pilih nominal cepat atau ketik jumlah setoran.";
+      if (total > 0) {
+        note = "Sampah " + formatRp(sampah) + " + perelek " + formatRp(perelek) + ".";
+        if (state.aktif) {
+          const paid = num(state.aktif.masukSampah);
+          const target = num(state.aktif.targetSampah);
+          const newPaid = paid + sampah;
+
+          if (sampah > 0) {
+            note += " Sampah bulan ini menjadi " + formatRp(newPaid);
+            if (target > 0) {
+              note += newPaid >= target
+                ? (newPaid > target ? " (lunas, lebih " + formatRp(newPaid - target) + ")." : " (lunas).")
+                : " (kurang " + formatRp(target - newPaid) + ").";
+            } else {
+              note += ".";
+            }
+          } else {
+            note += " Sampah tidak bertambah.";
+          }
+          if (total > 0) note += " Dicatat ke minggu " + currentWeekNumber() + ".";
+        }
+      }
+      $("previewNote").textContent = note;
+
+      syncChips("sampah", sampah, $("inputSampah").value.trim() !== "");
+      syncChips("perelek", perelek, $("inputPerelek").value.trim() !== "");
+    }
+
+    function showFormError(message) {
+      const box = $("formError");
+      box.textContent = message;
+      box.hidden = false;
+    }
+
+    function clearFormError() {
+      const box = $("formError");
+      box.textContent = "";
+      box.hidden = true;
+    }
+
+    function normalizeWa(value) {
+      let digits = String(value || "").replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
+      return digits;
+    }
+
+    function buildWaLink(warga, sampah, perelek, data) {
+      const wa = normalizeWa(warga.noWa);
+      if (!wa) return null;
+
+      const total = num(data.totalBayar ?? (sampah + perelek));
+      const waktu = data.waktu || new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+      const pesan = "Terima kasih, " + (warga.nama || "warga") + " (" + (warga.nomor || "-") + ").\n\n"
+        + "Setoran kas RT sudah dicatat:\n"
+        + "• Sampah: " + formatRp(sampah) + "\n"
+        + "• Perelek: " + formatRp(perelek) + "\n"
+        + "• Total: " + formatRp(total) + "\n\n"
+        + "Waktu: " + waktu + "\n"
+        + "— Kas RT";
+
+      return "https://wa.me/" + wa + "?text=" + encodeURIComponent(pesan);
+    }
+
+    function showToast(message, { tone = "success", undo = false, wa = null, duration = 20000 } = {}) {
+      clearTimeout(state.toastTimer);
+
+      const box = $("toastBox");
+      const timer = $("toastTimer");
+      box.dataset.tone = tone;
+      $("toastText").textContent = message;
+
+      const undoBtn = $("btnUndo");
+      undoBtn.hidden = !undo;
+      undoBtn.disabled = false;
+      undoBtn.textContent = "Batalkan";
+
+      const waBtn = $("btnWaLink");
+      waBtn.hidden = !wa;
+      if (wa) waBtn.href = wa;
+      else waBtn.removeAttribute("href");
+
+      timer.hidden = tone !== "success";
+      box.hidden = false;
+
+      box.style.animation = "none";
+      void box.offsetWidth;
+      box.style.animation = "";
+
+      if (tone === "success") {
+        timer.style.animation = "none";
+        void timer.offsetWidth;
+        timer.style.animation = "toastLife " + duration + "ms linear forwards";
+      }
+
+      state.toastTimer = setTimeout(hideToast, duration);
+    }
+
+    function hideToast() {
+      clearTimeout(state.toastTimer);
+      $("toastBox").hidden = true;
+    }
+
+    function askConfirm({ title, text, confirmLabel = "Lanjutkan", danger = true }) {
+      const dialog = $("confirmDialog");
+      const okBtn = $("confirmOk");
+      $("confirmTitle").textContent = title;
+      $("confirmText").textContent = text;
+      okBtn.textContent = confirmLabel;
+      okBtn.className = "btn " + (danger ? "btn--danger" : "btn--primary");
+      dialog.returnValue = "cancel";
+      dialog.showModal();
+
+      return new Promise((resolve) => {
+        dialog.addEventListener("close", () => resolve(dialog.returnValue === "confirm"), { once: true });
+      });
+    }
+
+    async function hapusWarga() {
+      if (!state.aktif) return;
+
+      const active = state.aktif;
+      const ok = await askConfirm({
+        title: "Hapus warga?",
+        text: "Profil " + (active.nama || "warga") + " (" + (active.nomor || "-")
+          + ") dan seluruh riwayat setorannya akan dihapus permanen dari database lokal dan ekspor Excel berikutnya.",
+        confirmLabel: "Hapus permanen",
+        danger: true
+      });
+      if (!ok) return;
+
+      const btn = $("btnHapusWarga");
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Menghapus data warga…";
+
+      try {
+        const previousWarga = state.warga;
+        const previousTransaksi = state.transaksi;
+        state.warga = state.warga.filter((w) => String(w.id) !== String(active.id));
+        state.transaksi = state.transaksi.filter((trx) => String(trx.idWarga) !== String(active.id));
+        state.aktif = null;
+        if (!saveDb({ quiet: true })) {
+          state.warga = previousWarga;
+          state.transaksi = previousTransaksi;
+          state.aktif = active;
+          throw new Error("Data gagal disimpan di perangkat.");
+        }
+
+        $("sheet").close();
+        recalculate();
+        render();
+        showToast((active.nama || "Warga") + " dihapus dari daftar.", { duration: 6000 });
+      } catch (err) {
+        showFormError(err.message || "Gagal menghapus warga.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    }
+
+    function weekItemOf(w, week) {
+      if (!Array.isArray(w.minggu)) w.minggu = [];
+      let item = w.minggu.find((entry) => num(entry.minggu) === week);
+      if (!item) {
+        item = { minggu: week, sampah: 0, perelek: 0 };
+        w.minggu.push(item);
+        w.minggu.sort((a, b) => num(a.minggu) - num(b.minggu));
+      }
+      return item;
+    }
+
+    function currentWeekNumber() {
+      return clamp(Math.ceil(new Date().getDate() / 7), 1, 4);
+    }
+
+    function newTransactionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return "TRX-" + window.crypto.randomUUID();
+      }
+      return "TRX-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7).toUpperCase();
+    }
+
+    // Events
+    $("btnImport").addEventListener("click", () => $("fileExcel").click());
+    $("btnExport").addEventListener("click", exportReports);
+    $("btnHistory").addEventListener("click", openHistoryDialog);
+    $("btnHistoryClose").addEventListener("click", () => $("historyDialog").close());
+    $("btnExportHistory").addEventListener("click", exportHistoryWorkbook);
+    $("btnHistoryNewMonth").addEventListener("click", startNewMonth);
+    $("historyDialog").addEventListener("click", (event) => {
+      if (event.target === $("historyDialog")) $("historyDialog").close();
+    });
+    $("fileExcel").addEventListener("change", (event) => {
+      const file = event.target.files && event.target.files[0];
+      if (file) importExcel(file);
+    });
+    $("btnTutup").addEventListener("click", () => $("sheet").close());
+    $("btnToastClose").addEventListener("click", hideToast);
+    $("btnHapusWarga").addEventListener("click", hapusWarga);
+
+    $("sheet").addEventListener("click", (event) => {
+      if (event.target === $("sheet")) $("sheet").close();
+    });
+    $("sheet").addEventListener("close", () => { state.aktif = null; });
+
+    $("searchInput").addEventListener("input", (event) => {
+      state.query = event.target.value.trim();
+      $("btnClearSearch").hidden = !event.target.value;
+      clearTimeout(state.searchTimer);
+      state.searchTimer = setTimeout(renderList, 100);
+    });
+
+    $("btnClearSearch").addEventListener("click", () => {
+      const input = $("searchInput");
+      input.value = "";
+      state.query = "";
+      $("btnClearSearch").hidden = true;
+      renderList();
+      input.focus();
+    });
+
+    document.querySelectorAll(".filter").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        renderFilters();
+        renderList();
+      });
+    });
+
+    $("listWarga").addEventListener("click", (event) => {
+      const card = event.target.closest(".warga[data-id]");
+      if (card) {
+        bukaModal(card.dataset.id);
+        return;
+      }
+      if (event.target.closest("[data-retry]")) {
+        $("fileExcel").click();
+        return;
+      }
+      if (event.target.closest("[data-reset-list]")) {
+        state.query = "";
+        state.filter = "semua";
+        $("searchInput").value = "";
+        $("btnClearSearch").hidden = true;
+        renderFilters();
+        renderList();
+        $("searchInput").focus();
+      }
+    });
+
+    ["chipsSampah", "chipsPerelek"].forEach((containerId) => {
+      $(containerId).addEventListener("click", (event) => {
+        const btn = event.target.closest(".chip-amount");
+        if (!btn) return;
+        const target = btn.dataset.target;
+        const input = target === "sampah" ? $("inputSampah") : $("inputPerelek");
+        input.value = num(btn.dataset.amount).toLocaleString("id-ID");
+        clearFormError();
+        updatePreview();
+      });
+    });
+
+    [$("inputSampah"), $("inputPerelek")].forEach((input) => {
+      input.addEventListener("input", () => {
+        formatMoneyInput(input);
+        clearFormError();
+        updatePreview();
+      });
+    });
+
+    $("formSetoran").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      if (!state.aktif || state.submitting) return;
+
+      const sampah = parseMoney($("inputSampah").value);
+      const perelek = parseMoney($("inputPerelek").value);
+      const total = sampah + perelek;
+
+      if (total <= 0) {
+        showFormError("Isi uang sampah atau perelek lebih dari Rp0.");
+        $("inputSampah").focus();
+        return;
+      }
+
+      clearFormError();
+      const active = state.aktif;
+      const btn = $("btnSimpan");
+
+      state.submitting = true;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>Menyimpan…';
+
+      try {
+        const warga = state.warga.find((item) => String(item.id) === String(active.id));
+        if (!warga) throw new Error("Data warga tidak ditemukan.");
+
+        const week = currentWeekNumber();
+        const trx = {
+          id: newTransactionId(),
+          idWarga: warga.id,
+          nama: warga.nama,
+          nomor: warga.nomor,
+          sampah,
+          perelek,
+          total,
+          waktu: new Date().toISOString(),
+          tanggal: localDateKey(),
+          minggu: week
+        };
+
+        warga.masukSampah += sampah;
+        warga.masukPerelek += perelek;
+        weekItemOf(warga, week).sampah += sampah;
+        weekItemOf(warga, week).perelek += perelek;
+        state.transaksi.unshift(trx);
+        state.lastTrxId = trx.id;
+        state.aktif = null;
+
+        const saved = saveDb({ quiet: true });
+        $("sheet").close();
+        recalculate();
+        render();
+
+        showToast(saved
+          ? "Setoran " + formatRp(total) + " dari " + (warga.nama || "warga") + " tersimpan."
+          : "Setoran tercatat sementara. Ekspor Excel sekarang agar tidak hilang.", {
+          tone: saved ? "success" : "error",
+          undo: true,
+          duration: saved ? 20000 : 9000,
+          wa: buildWaLink(warga, sampah, perelek, { totalBayar: total, waktu: trx.waktu })
+        });
+      } catch (err) {
+        showFormError(err.message || "Gagal menyimpan setoran.");
+      } finally {
+        state.submitting = false;
+        btn.disabled = false;
+        btn.textContent = "Simpan setoran";
+      }
+    });
+
+    $("btnUndo").addEventListener("click", async () => {
+      if (!state.lastTrxId) return;
+
+      const btn = $("btnUndo");
+      const label = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Membatalkan…";
+
+      try {
+        const trx = state.transaksi.find((item) => String(item.id) === String(state.lastTrxId));
+        if (!trx) throw new Error("Transaksi tidak ditemukan.");
+
+        const warga = state.warga.find((item) => String(item.id) === String(trx.idWarga));
+        if (warga) {
+          warga.masukSampah = Math.max(0, warga.masukSampah - num(trx.sampah));
+          warga.masukPerelek = Math.max(0, warga.masukPerelek - num(trx.perelek));
+          const week = weekItemOf(warga, num(trx.minggu) || 1);
+          week.sampah = Math.max(0, week.sampah - num(trx.sampah));
+          week.perelek = Math.max(0, week.perelek - num(trx.perelek));
+        }
+
+        state.transaksi = state.transaksi.filter((item) => String(item.id) !== String(trx.id));
+        state.lastTrxId = null;
+        saveDb({ quiet: true });
+        hideToast();
+        recalculate();
+        render();
+        showToast("Setoran terakhir dibatalkan.", { duration: 5000 });
+      } catch (err) {
+        showToast(err.message || "Gagal membatalkan setoran.", { tone: "error", duration: 8000 });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = label;
+      }
+    });
+
+    window.addEventListener("offline", () => {
+      showToast("Aplikasi tetap bisa dipakai offline. Data tersimpan di perangkat ini.", { duration: 6000 });
+    });
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (state.loaded) render();
+      }, 150);
+    });
+
+    $("todayDate").textContent = dateFmt.format(new Date());
+    bootData();
+  </script>
+</body>
+</html>
