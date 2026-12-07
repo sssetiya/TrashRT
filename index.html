@@ -385,6 +385,11 @@
       transition: transform .18s var(--ease), border-color .18s, box-shadow .18s;
     }
     .warga:active { transform: scale(.995); }
+    @keyframes wargaFlash {
+      0% { background: #f2fbf8; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft), var(--shadow-sm); }
+      100% { background: var(--surface); border-color: var(--line); box-shadow: var(--shadow-sm); }
+    }
+    .warga--flash { animation: wargaFlash 1.7s var(--ease) both; }
     .avatar {
       grid-area: avatar;
       width: 42px; height: 42px;
@@ -581,6 +586,10 @@
     .field__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
     .field__head label { font-size: 15px; font-weight: 500; }
     .field__head span { font-size: 13px; color: var(--muted); white-space: nowrap; }
+    .field-hint { margin: 7px 0 0; font-size: 13px; line-height: 1.45; color: var(--muted); }
+    .field-hint--free { color: var(--ok); }
+    .field-hint--shift { color: var(--amber); }
+    .field-hint--error { color: var(--danger); }
 
     .chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 8px; }
     .chip-amount {
@@ -1060,7 +1069,8 @@
             <div class="field__head">
               <label for="inputNoRumah">No rumah</label>
             </div>
-            <input id="inputNoRumah" class="text-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Otomatis" />
+            <input id="inputNoRumah" class="text-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Otomatis" aria-describedby="noRumahHint" />
+            <p id="noRumahHint" class="field-hint" aria-live="polite" aria-atomic="true">Kosong = otomatis. Nomor yang sudah dipakai akan menggeser nomor setelahnya.</p>
           </div>
         </div>
 
@@ -1154,7 +1164,9 @@
       historyMonth: "",
       selectedWeek: 0,
       toastTimer: null,
-      searchTimer: null
+      searchTimer: null,
+      flashIds: [],
+      savingWarga: false
     };
 
     const $ = (id) => document.getElementById(id);
@@ -1226,6 +1238,26 @@
       return (blok === "Unit Usaha" ? "Unit Usaha" : "Blok " + blok) + " · No. " + (no || "—");
     }
 
+    function houseNoNumber(w) {
+      const raw = String(w && w.no != null ? w.no : "").trim();
+      if (!/^\d+$/.test(raw)) return null;
+      const value = Number(raw);
+      return value > 0 ? value : null;
+    }
+
+    function compareWarga(a, b) {
+      const noA = houseNoNumber(a);
+      const noB = houseNoNumber(b);
+      if (noA !== null && noB !== null && noA !== noB) return noA - noB;
+      if (noA !== null && noB === null) return -1;
+      if (noA === null && noB !== null) return 1;
+      return String(a.nama || "").localeCompare(String(b.nama || ""), "id");
+    }
+
+    function sortWargaList(list) {
+      return list.slice().sort(compareWarga);
+    }
+
     function normalizeWarga(raw) {
       const source = raw || {};
       const isLegacy = "noRumah" in source || "totalSampah" in source || "mingguLunas" in source || "sisaSaldo" in source;
@@ -1291,12 +1323,12 @@
 
     function filteredWarga() {
       const q = state.query.toLowerCase();
-      return state.warga.filter((w) => {
+      return sortWargaList(state.warga.filter((w) => {
         if (state.filter !== "semua" && statusOf(w) !== state.filter) return false;
         if (!q) return true;
         return `${w.nama || ""} ${w.nomor || ""} ${w.noRumah || ""} ${w.blok || ""} ${w.no || ""}`
           .toLowerCase().includes(q);
-      });
+      }));
     }
 
     function bulanLabel(value) {
@@ -1540,13 +1572,13 @@
       }, 0);
     }
 
-    function applyDb(db) {
+    function applyDb(db, { external = false } = {}) {
       if (!db || !Array.isArray(db.warga)) {
         throw new Error("Struktur data tidak dikenali.");
       }
 
       const previousHistory = state.riwayat;
-      state.warga = db.warga.map(normalizeWarga).filter((w) => w && w.nama);
+      state.warga = sortWargaList(db.warga.map(normalizeWarga).filter((w) => w && w.nama));
       state.transaksi = Array.isArray(db.transaksi) ? db.transaksi.filter(Boolean) : [];
       state.riwayat = Array.isArray(db.riwayat) ? db.riwayat.map(normalizeHistoryEntry).filter(Boolean) : [];
       if (!state.riwayat.length && previousHistory.length) {
@@ -1555,13 +1587,18 @@
       state.bulanAktif = /^\d{4}-\d{2}$/.test(String(db.bulanAktif || "")) ? db.bulanAktif : currentMonthKey();
       state.aktif = null;
       state.lastTrxId = null;
-      if ($("sheet").open) $("sheet").close();
-      hideToast();
+      const hadSheetOpen = $("sheet").open;
+      if (hadSheetOpen) $("sheet").close();
+      if (!external) hideToast();
       state.updatedAt = db.savedAt ? new Date(db.savedAt) : new Date();
       if (Number.isNaN(state.updatedAt.getTime())) state.updatedAt = new Date();
       state.loaded = true;
       recalculate();
       render();
+      if ($("wargaDialog").open) updateNoRumahHint();
+      if (external && hadSheetOpen) {
+        showToast("Data diperbarui dari tab lain.", { duration: 5000 });
+      }
     }
 
     function bootData() {
@@ -1693,9 +1730,10 @@
       const targetText = target > 0
         ? "Sampah " + formatShortRp(paid) + " / " + formatShortRp(target)
         : "Sampah " + formatShortRp(paid);
+      const flashClass = state.flashIds.some((id) => String(id) === String(w.id)) ? " warga--flash" : "";
 
       return `
-        <button type="button" class="warga" data-id="${esc(w.id)}">
+        <button type="button" class="warga${flashClass}" data-id="${esc(w.id)}">
           <span class="avatar" aria-hidden="true">${esc(initials(w.nama))}</span>
           <span class="warga__main">
             <span class="warga__name">${esc(w.nama || "Tanpa nama")}</span>
@@ -3093,24 +3131,59 @@
       return used.length ? Math.max(...used) + 1 : 1;
     }
 
+    function updateNoRumahHint() {
+      const hint = $("noRumahHint");
+      if (!hint) return;
+      const raw = $("inputNoRumah").value.trim();
+      hint.classList.remove("field-hint--free", "field-hint--shift", "field-hint--error");
+
+      if (!raw) {
+        hint.textContent = "Kosong = otomatis di No. " + nextHouseNo() + ".";
+        return;
+      }
+
+      if (!/^\d+$/.test(raw) || Number(raw) < 1) {
+        hint.textContent = "Isi nomor dengan angka bulat, misalnya 7.";
+        hint.classList.add("field-hint--error");
+        return;
+      }
+
+      const no = Number(raw);
+      const occupant = state.warga.find((w) => houseNoNumber(w) === no);
+      if (!occupant) {
+        hint.textContent = "No. " + no + " tersedia.";
+        hint.classList.add("field-hint--free");
+        return;
+      }
+
+      const moving = state.warga.filter((w) => {
+        const current = houseNoNumber(w);
+        return current !== null && current >= no;
+      }).length;
+      hint.textContent = "No. " + no + " dipakai " + (occupant.nama || "warga") + ". "
+        + moving + " warga akan bergeser +1.";
+      hint.classList.add("field-hint--shift");
+    }
+
     function openWargaDialog() {
       $("formWarga").reset();
       $("inputTargetSampah").value = "15.000";
       $("inputTargetPerelek").value = "10.000";
       $("wargaError").textContent = "";
       $("wargaError").hidden = true;
+      updateNoRumahHint();
       if (!$("wargaDialog").open) $("wargaDialog").showModal();
       setTimeout(() => $("inputNamaWarga").focus(), 40);
     }
 
     function saveWarga(event) {
       event.preventDefault();
+      if (state.savingWarga) return;
 
       const error = $("wargaError");
       const nama = $("inputNamaWarga").value.trim();
       const blok = $("inputBlok").value.trim() || "Non-Blok";
       const rawNo = $("inputNoRumah").value.trim();
-      const no = /^\d+$/.test(rawNo) ? Number(rawNo) : (rawNo || nextHouseNo());
       const targetSampah = parseMoney($("inputTargetSampah").value);
       const targetPerelek = parseMoney($("inputTargetPerelek").value);
       const noWa = $("inputWaWarga").value.trim();
@@ -3122,12 +3195,17 @@
         return;
       }
 
-      const duplicate = state.warga.some((w) =>
-        String(w.nama || "").trim().toLowerCase() === nama.toLowerCase()
-        && String(w.no ?? "").trim() === String(no)
-      );
-      if (duplicate) {
-        error.textContent = "Warga dengan nama dan nomor rumah ini sudah ada.";
+      if (rawNo && (!/^\d+$/.test(rawNo) || Number(rawNo) < 1)) {
+        error.textContent = "Nomor rumah harus angka bulat minimal 1.";
+        error.hidden = false;
+        $("inputNoRumah").focus();
+        return;
+      }
+
+      const no = rawNo ? Number(rawNo) : nextHouseNo();
+      const occupant = state.warga.find((w) => houseNoNumber(w) === no);
+      if (occupant && String(occupant.nama || "").trim().toLowerCase() === nama.toLowerCase()) {
+        error.textContent = "Nama ini sudah terdaftar di " + (occupant.nomor || ("No. " + no)) + ".";
         error.hidden = false;
         return;
       }
@@ -3145,10 +3223,29 @@
         noWa
       });
 
-      state.warga.push(warga);
-      const previousRiwayat = state.riwayat;
-      if (!saveDb({ quiet: true })) {
-        state.warga.pop();
+      const previousWarga = state.warga;
+      const previousRiwayat = state.riwayat.map((entry) => entry);
+      const shiftedIds = [];
+      let nextWarga = state.warga;
+
+      if (occupant) {
+        nextWarga = state.warga.map((item) => {
+          const current = houseNoNumber(item);
+          if (current === null || current < no) return item;
+          shiftedIds.push(item.id);
+          const moved = { ...item, no: current + 1 };
+          if (!moved.legacy) moved.nomor = houseLabel(moved);
+          return moved;
+        });
+      }
+
+      state.warga = sortWargaList(nextWarga.concat(warga));
+      state.savingWarga = true;
+      const saved = saveDb({ quiet: true });
+      state.savingWarga = false;
+
+      if (!saved) {
+        state.warga = previousWarga;
         state.riwayat = previousRiwayat;
         error.textContent = "Data gagal disimpan di perangkat. Coba lagi.";
         error.hidden = false;
@@ -3160,9 +3257,24 @@
       state.query = "";
       $("searchInput").value = "";
       $("btnClearSearch").hidden = true;
+      state.flashIds = shiftedIds.concat(warga.id);
       recalculate();
       render();
-      showToast(nama + " ditambahkan ke daftar warga.", { duration: 6000 });
+
+      const flash = state.flashIds;
+      window.setTimeout(() => {
+        if (state.flashIds !== flash) return;
+        state.flashIds = [];
+        document.querySelectorAll(".warga--flash").forEach((el) => el.classList.remove("warga--flash"));
+      }, 1800);
+
+      const label = warga.nomor || ("No. " + no);
+      showToast(
+        shiftedIds.length
+          ? nama + " ditambahkan di " + label + ". " + shiftedIds.length + " nomor warga bergeser +1."
+          : nama + " ditambahkan di " + label + ".",
+        { duration: 7000 }
+      );
     }
 
     function weekItemOf(w, week) {
@@ -3209,6 +3321,15 @@
       if (event.target === $("wargaDialog")) $("wargaDialog").close();
     });
     $("formWarga").addEventListener("submit", saveWarga);
+    $("inputNoRumah").addEventListener("input", updateNoRumahHint);
+    window.addEventListener("storage", (event) => {
+      if (event.key !== DB_KEY || !event.newValue) return;
+      try {
+        applyDb(JSON.parse(event.newValue), { external: true });
+      } catch (err) {
+        console.error(err);
+      }
+    });
     ["inputTargetSampah", "inputTargetPerelek"].forEach((id) => {
       $(id).addEventListener("input", () => formatMoneyInput($(id)));
     });
