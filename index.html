@@ -1662,7 +1662,7 @@
         : "Masuk sebagai warga" + (fb.profile && fb.profile.no ? " rumah No. " + fb.profile.no : "")
           + ". Anda dapat melihat status dan mengekspor riwayat rumah sendiri.";
       if (!admin) {
-        ["sheet", "wargaDialog", "payDialog"].forEach((id) => {
+        ["sheet", "wargaDialog", "payDialog", "auditDialog"].forEach((id) => {
           const el = $(id);
           if (el && el.open) el.close();
         });
@@ -1821,6 +1821,10 @@
       fb.auditListener = null;
       fb.connectedListener = null;
       fb.remoteReady = false;
+      fb.lastAppliedAt = 0;
+      fb.lastRemoteAt = 0;
+      fb.lastLocalIso = "";
+      fb.lastLocalAt = 0;
     }
 
     function subscribeConnection() {
@@ -3439,6 +3443,7 @@
     }
 
     async function exportReports() {
+      if (!requireAdmin()) return;
       if (!state.warga.length) {
         showToast("Belum ada data warga untuk diekspor.", { tone: "error", duration: 6000 });
         return;
@@ -3673,6 +3678,7 @@
     }
 
     async function exportHistoryMonth() {
+      if (!requireAdmin()) return;
       const entry = state.historyMonth ? entryForMonth(state.historyMonth) : null;
       if (!entry) {
         showToast("Bulan terpilih belum punya data untuk diekspor.", { tone: "error", duration: 6000 });
@@ -3696,6 +3702,7 @@
     }
 
     async function exportHistoryAll() {
+      if (!requireAdmin()) return;
       const months = historyMonths();
       if (!months.length) {
         showToast("Belum ada riwayat bulan untuk diekspor.", { tone: "error", duration: 6000 });
