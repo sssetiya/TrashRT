@@ -1543,6 +1543,7 @@
       lastRemoteAt: 0,
       lastLocalIso: "",
       lastLocalAt: 0,
+      auditFlushing: false,
       dbRef: null,
       auditRef: null,
       connectedRef: null,
@@ -1771,21 +1772,28 @@
     }
 
     async function flushAuditQueue() {
-      if (!isAdmin() || !fb.db || !fb.connected) return;
-      const queue = readAuditQueue();
-      if (!queue.length) return;
+      if (!isAdmin() || !fb.db || !fb.connected || fb.auditFlushing) return;
+      if (!readAuditQueue().length) return;
+      fb.auditFlushing = true;
       const ref = fb.db.ref(ROOT + "/audit");
-      const remaining = [];
-      for (const item of queue) {
-        try {
-          const payload = { ...item, clientAt: item.at, at: firebase.database.ServerValue.TIMESTAMP };
-          await ref.push(payload);
-        } catch (err) {
-          console.error(err);
-          remaining.push(item);
+      try {
+        while (true) {
+          const queue = readAuditQueue();
+          if (!queue.length) break;
+          const item = queue[0];
+          try {
+            const payload = { ...item, clientAt: item.at, at: firebase.database.ServerValue.TIMESTAMP };
+            await ref.push(payload);
+            writeAuditQueue(readAuditQueue().slice(1));
+          } catch (err) {
+            console.error(err);
+            break;
+          }
         }
+      } finally {
+        fb.auditFlushing = false;
       }
-      writeAuditQueue(remaining);
+      if (readAuditQueue().length && fb.connected) window.setTimeout(flushAuditQueue, 800);
     }
 
     function renderAudit() {
