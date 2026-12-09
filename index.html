@@ -7,7 +7,7 @@
   <meta name="site-kind" content="other" />
   <title>Kas RT — Sampah &amp; Perelek</title>
   <meta name="description" content="Catat setoran sampah dan perelek warga, pantau saldo mingguan, lalu kirim struk lewat WhatsApp." />
-  <meta name="app-version" content="2.0.0" />
+  <meta name="app-version" content="3.0.0" />
   <meta name="theme-color" content="#f7f9f8" />
   <meta property="og:title" content="Kas RT — Sampah &amp; Perelek" />
   <meta property="og:description" content="Catat setoran sampah dan perelek warga, pantau saldo mingguan, lalu kirim struk lewat WhatsApp." />
@@ -672,6 +672,174 @@
     .confirm__actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 20px; }
     .confirm__actions .btn { padding: 0 12px; font-size: 15px; }
 
+    /* Auth gate */
+    body.auth-locked .topbar,
+    body.auth-locked main,
+    body.auth-locked .foot { display: none !important; }
+    .auth {
+      position: fixed; inset: 0; z-index: 120;
+      display: grid; place-items: center;
+      padding: calc(20px + env(safe-area-inset-top)) 16px calc(20px + env(safe-area-inset-bottom));
+      background:
+        radial-gradient(circle at 12% 0%, rgba(6, 82, 92, .16), transparent 42%),
+        radial-gradient(circle at 92% 100%, rgba(197, 138, 37, .14), transparent 40%),
+        var(--bg);
+      overflow-y: auto;
+    }
+    .auth__card {
+      width: min(460px, 100%);
+      padding: 26px 24px 22px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      box-shadow: var(--shadow-lg);
+      animation: popIn .3s var(--ease) both;
+    }
+    .auth__brand { display: flex; align-items: center; gap: 11px; }
+    .auth__brand-text { display: flex; flex-direction: column; line-height: 1.25; }
+    .auth__brand-text strong { font-size: 16px; font-weight: 500; }
+    .auth__brand-text span { font-size: 12px; color: var(--muted); }
+    .auth__title { margin: 20px 0 0; font-size: 26px; line-height: 1.15; font-weight: 500; letter-spacing: -.035em; }
+    .auth__sub { margin: 8px 0 0; font-size: 14px; line-height: 1.5; color: var(--muted); }
+    .auth__tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
+      margin: 20px 0 0; padding: 4px;
+      background: var(--surface-2); border-radius: var(--r-md);
+    }
+    .auth__tab {
+      min-height: 42px; border: 0; border-radius: 10px;
+      background: transparent; color: var(--muted);
+      font-size: 14px; font-weight: 500; cursor: pointer;
+      transition: background .18s, color .18s, box-shadow .18s;
+    }
+    .auth__tab[aria-selected="true"] {
+      background: var(--surface); color: var(--ink);
+      box-shadow: 0 1px 5px rgba(4, 59, 66, .12);
+    }
+    .auth__field { margin-top: 16px; }
+    .auth__form > .btn { margin-top: 20px; }
+    .auth__link {
+      width: 100%; min-height: 44px; margin-top: 6px;
+      background: transparent; color: var(--accent);
+      border: 0; border-radius: var(--r-sm);
+      font-size: 13px; font-weight: 500; cursor: pointer;
+    }
+    .auth__link:hover { background: var(--accent-soft); }
+    .auth__note { margin: 12px 0 0; font-size: 12px; line-height: 1.45; color: var(--muted); text-align: center; }
+    .auth__error {
+      margin: 14px 0 0; padding: 11px 12px;
+      background: var(--danger-bg); color: var(--danger);
+      border-radius: var(--r-sm);
+      font-size: 13px; line-height: 1.45;
+    }
+    .auth__foot { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 12px; line-height: 1.45; color: var(--muted); }
+    .auth code { padding: 1px 5px; background: var(--surface-2); border-radius: 5px; font-size: 12px; }
+
+    /* Sync and account */
+    .status-pill {
+      flex: none; min-height: 36px; padding: 0 10px;
+      display: inline-flex; align-items: center; gap: 7px;
+      background: var(--surface); color: var(--muted);
+      border: 1px solid var(--line); border-radius: 999px;
+      font-size: 12px; font-weight: 500; white-space: nowrap;
+    }
+    .status-pill__dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--line-strong); }
+    .status-pill[data-state="online"] { color: var(--ok); border-color: #c6e3d3; background: var(--ok-bg); }
+    .status-pill[data-state="online"] .status-pill__dot { background: var(--ok); }
+    .status-pill[data-state="saving"] { color: var(--amber); border-color: #ecd9b4; background: var(--amber-bg); }
+    .status-pill[data-state="saving"] .status-pill__dot { background: var(--bar-amber); animation: pulseDot 1s ease-in-out infinite; }
+    .status-pill[data-state="offline"] { color: var(--danger); border-color: #eccbc7; background: var(--danger-bg); }
+    .status-pill[data-state="offline"] .status-pill__dot { background: var(--danger); }
+    .status-pill[data-state="error"] { color: var(--danger); border-color: #eccbc7; background: var(--danger-bg); }
+    .status-pill[data-state="error"] .status-pill__dot { background: var(--danger); }
+    @keyframes pulseDot { 50% { opacity: .35; } }
+
+    .account {
+      flex: none; min-height: 42px; padding: 0 12px 0 5px;
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line-strong); border-radius: 999px;
+      cursor: pointer; text-align: left;
+    }
+    .account:hover { background: var(--surface-2); }
+    .account__avatar {
+      width: 32px; height: 32px; flex: none;
+      display: grid; place-items: center;
+      background: var(--accent); color: var(--on-accent);
+      border-radius: 50%; font-size: 12px; font-weight: 500;
+    }
+    .account__meta { display: flex; flex-direction: column; line-height: 1.2; min-width: 0; }
+    .account__name { max-width: 13ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 500; }
+    .account__role { font-size: 11px; color: var(--muted); text-transform: capitalize; }
+    body.role-warga .admin-only { display: none !important; }
+
+    /* Resident detail and weekly history */
+    .detail-summary {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px; margin-top: 14px;
+    }
+    .detail-stat { padding: 11px 12px; background: var(--surface-2); border-radius: var(--r-md); min-width: 0; }
+    .detail-stat dt { font-size: 11px; color: var(--muted); }
+    .detail-stat dd { margin: 2px 0 0; font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .detail-months { display: grid; gap: 8px; margin-top: 14px; }
+    .month-card {
+      padding: 12px; background: var(--surface);
+      border: 1px solid var(--line); border-radius: var(--r-md);
+    }
+    .month-card--active { border-color: var(--line-strong); background: #fbfdfc; }
+    .month-card__top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .month-card__name { margin: 0; font-size: 14px; font-weight: 500; line-height: 1.3; }
+    .month-card__meta { margin: 2px 0 0; font-size: 11px; line-height: 1.4; color: var(--muted); }
+    .month-card__total { flex: none; font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .month-card__weeks { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin-top: 10px; }
+    .mweek { padding: 6px 3px; border-radius: 8px; text-align: center; background: var(--surface-2); color: var(--muted); }
+    .mweek span { display: block; font-size: 10px; line-height: 1.2; white-space: nowrap; }
+    .mweek strong { display: block; margin-top: 1px; font-size: 10px; font-weight: 500; line-height: 1.3; font-variant-numeric: tabular-nums; }
+    .mweek--paid { background: var(--ok-bg); color: var(--ok); }
+    .mweek--partial { background: var(--amber-bg); color: var(--amber); }
+    .mweek--unpaid { background: var(--surface-2); color: var(--danger); }
+    .month-card__side { display: flex; align-items: center; gap: 6px; flex: none; }
+    .mini-btn {
+      min-height: 34px; padding: 0 9px;
+      background: var(--surface); color: var(--accent);
+      border: 1px solid var(--line-strong); border-radius: 8px;
+      font-size: 11px; font-weight: 500; cursor: pointer;
+    }
+    .mini-btn:hover { background: var(--accent-soft); }
+    .detail-admin { display: grid; gap: 8px; margin-top: 8px; }
+
+    /* Audit list */
+    .audit-list { display: grid; gap: 7px; }
+    .audit-item { padding: 11px 12px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
+    .audit-item__top { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .audit-item__who { font-size: 13px; font-weight: 500; line-height: 1.35; }
+    .audit-item__time { flex: none; font-size: 11px; color: var(--muted); white-space: nowrap; }
+    .audit-item__action { margin: 3px 0 0; font-size: 12px; line-height: 1.4; color: var(--ink); }
+    .audit-item__detail { margin: 2px 0 0; font-size: 11px; line-height: 1.45; color: var(--muted); }
+    .audit-item__role { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: 5px; background: var(--surface-2); font-size: 10px; color: var(--muted); vertical-align: 1px; }
+
+    /* Payment correction */
+    .pay-grid { display: grid; gap: 8px; margin-top: 4px; }
+    .pay-row { display: grid; grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr); gap: 7px; align-items: center; }
+    .pay-row__label { font-size: 12px; font-weight: 500; color: var(--muted); }
+    .pay-row .money input { min-height: 46px; font-size: 16px; padding: 0 10px 0 4px; }
+    .pay-row .money > span { padding-left: 9px; font-size: 13px; }
+    .pay-head { display: grid; grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr); gap: 7px; margin-bottom: 2px; }
+    .pay-head span { font-size: 10px; color: var(--muted); }
+
+    @media (max-width: 560px) {
+      .status-pill { width: 36px; padding: 0; justify-content: center; }
+      .status-pill__text { display: none; }
+      .account { width: 44px; padding: 0; justify-content: center; }
+      .account__meta { display: none; }
+    }
+    @media (max-width: 520px) {
+      .brand__text { display: none; }
+      .auth__card { padding: 22px 18px 18px; border-radius: 22px; }
+      .auth__title { font-size: 23px; }
+      .detail-summary { grid-template-columns: 1fr 1fr; }
+    }
+
     /* Toast */
     .toast {
       position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom));
@@ -785,8 +953,76 @@
 
   </style>
 </head>
-<body>
+<body class="auth-locked">
   <a class="skip-link" href="#main">Lewati ke daftar warga</a>
+
+  <section id="authGate" class="auth" aria-labelledby="authTitle">
+    <div class="auth__card">
+      <div class="auth__brand">
+        <span class="mark" aria-hidden="true">RT</span>
+        <span class="auth__brand-text">
+          <strong>Kas RT</strong>
+          <span>KP Mekarsari RT03/RW04</span>
+        </span>
+      </div>
+
+      <h1 id="authTitle" class="auth__title">Masuk ke Kas RT</h1>
+      <p class="auth__sub">Data tersinkron real-time. Petugas mengelola setoran; warga melihat riwayat rumahnya.</p>
+
+      <div class="auth__tabs" role="tablist" aria-label="Jenis akun">
+        <button type="button" class="auth__tab" data-auth-tab="warga" role="tab" aria-selected="true">Warga</button>
+        <button type="button" class="auth__tab" data-auth-tab="admin" role="tab" aria-selected="false">Admin</button>
+      </div>
+
+      <form id="formLoginWarga" class="auth__form" novalidate>
+        <div class="field auth__field">
+          <div class="field__head"><label for="loginNoRumah">No rumah</label><span>Wajib</span></div>
+          <input id="loginNoRumah" class="text-input" type="text" inputmode="numeric" autocomplete="username" placeholder="Contoh: 7" />
+        </div>
+        <div class="field auth__field">
+          <div class="field__head"><label for="loginPassWarga">Password</label><span>No rumah</span></div>
+          <input id="loginPassWarga" class="text-input" type="password" autocomplete="current-password" placeholder="Password" />
+          <p class="field-hint">Password memakai <strong>no rumah</strong>, ditambah nol di depan sampai 6 digit. Rumah 7 → <code>000007</code>.</p>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Masuk sebagai warga</button>
+        <button type="button" id="btnShowRegister" class="auth__link">Belum punya akun? Daftar rumah</button>
+      </form>
+
+      <form id="formLoginAdmin" class="auth__form" hidden novalidate>
+        <div class="field auth__field">
+          <div class="field__head"><label for="loginAdminUser">Username</label><span>Admin</span></div>
+          <input id="loginAdminUser" class="text-input" type="text" autocomplete="username" value="admin" />
+        </div>
+        <div class="field auth__field">
+          <div class="field__head"><label for="loginAdminPass">Password</label><span>Wajib</span></div>
+          <input id="loginAdminPass" class="text-input" type="password" autocomplete="current-password" placeholder="Password admin" />
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Masuk sebagai admin</button>
+        <p class="auth__note">Hanya pengurus RT yang boleh memakai akun admin.</p>
+      </form>
+
+      <form id="formRegister" class="auth__form" hidden novalidate>
+        <div class="field auth__field">
+          <div class="field__head"><label for="regNama">Nama warga</label><span>Wajib</span></div>
+          <input id="regNama" class="text-input" type="text" autocomplete="name" placeholder="Nama sesuai data RT" />
+        </div>
+        <div class="field auth__field">
+          <div class="field__head"><label for="regNoRumah">No rumah</label><span>Wajib</span></div>
+          <input id="regNoRumah" class="text-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 7" />
+        </div>
+        <div class="field auth__field">
+          <div class="field__head"><label for="regPass">Password</label><span>No rumah</span></div>
+          <input id="regPass" class="text-input" type="password" autocomplete="new-password" placeholder="Ulangi no rumah" />
+          <p id="regHint" class="field-hint">Nama harus sama dengan data RT. Password memakai no rumah (6 digit).</p>
+        </div>
+        <button type="submit" class="btn btn--primary btn--block">Daftar dan masuk</button>
+        <button type="button" id="btnBackLogin" class="auth__link">Sudah punya akun? Masuk</button>
+      </form>
+
+      <p id="authError" class="auth__error" role="alert" hidden></p>
+      <p class="auth__foot">Butuh bantuan? Hubungi pengurus RT. Jangan bagikan password ke orang lain.</p>
+    </div>
+  </section>
 
   <header class="topbar">
     <div class="topbar__inner">
@@ -798,19 +1034,37 @@
         </span>
       </div>
       <div class="topbar__actions">
-        <button type="button" id="btnImport" class="sync" aria-label="Impor data dari file Excel">
+        <span id="syncStatus" class="status-pill" data-state="offline" role="status" aria-live="polite" title="Status sinkronisasi">
+          <span class="status-pill__dot" aria-hidden="true"></span>
+          <span class="status-pill__text">Menyambungkan…</span>
+        </span>
+        <button type="button" id="btnImport" class="sync admin-only" aria-label="Impor data dari file Excel">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 16V4M8 8l4-4 4 4" />
             <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
           </svg>
           <span class="sync__label">Impor</span>
         </button>
-        <button type="button" id="btnExport" class="sync sync--accent" aria-label="Ekspor laporan JPG: Sampah dan Perelek">
+        <button type="button" id="btnExport" class="sync sync--accent admin-only" aria-label="Ekspor laporan JPG: Sampah dan Perelek">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 4v12M8 12l4 4 4-4" />
             <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
           </svg>
           <span class="sync__label">Ekspor JPG</span>
+        </button>
+        <button type="button" id="btnAudit" class="sync admin-only" aria-label="Buka log aktivitas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 5h16M4 12h16M4 19h10" />
+            <circle cx="18" cy="19" r="2" />
+          </svg>
+          <span class="sync__label">Log</span>
+        </button>
+        <button type="button" id="btnAccount" class="account" aria-haspopup="dialog" aria-label="Akun dan keluar">
+          <span id="accountAvatar" class="account__avatar" aria-hidden="true">?</span>
+          <span class="account__meta">
+            <span id="accountName" class="account__name">Akun</span>
+            <span id="accountRole" class="account__role">Memuat…</span>
+          </span>
         </button>
       </div>
     </div>
@@ -872,7 +1126,7 @@
             <p id="listMeta" class="list-meta" role="status" aria-live="polite">Memuat data warga…</p>
           </div>
           <div class="list-head__side">
-            <button type="button" id="btnTambahWarga" class="btn btn--secondary btn--sm">Tambah warga</button>
+            <button type="button" id="btnTambahWarga" class="btn btn--secondary btn--sm admin-only">Tambah warga</button>
             <span id="updatedAt" class="updated">—</span>
           </div>
         </div>
@@ -925,8 +1179,8 @@
 
   <footer class="foot">
     <div class="foot__inner">
-      <span>Kas RT · Database lokal di perangkat ini</span>
-      <span>Ekspor laporan bulanan dan riwayat · v2</span>
+      <span>Kas RT · Tersinkron real-time lewat Firebase</span>
+      <span>Ekspor laporan bulanan dan riwayat · v3</span>
     </div>
   </footer>
 
@@ -1002,6 +1256,10 @@
         <button id="btnSimpan" type="submit" class="btn btn--primary btn--block">Simpan setoran</button>
       </form>
 
+      <div class="detail-admin admin-only" style="margin-top:16px">
+        <button type="button" id="btnOpenDetail" class="btn btn--secondary btn--block">Riwayat pembayaran &amp; koreksi</button>
+      </div>
+
       <div class="sheet__danger">
         <button type="button" id="btnHapusWarga" class="danger-link">Hapus warga ini (pindah rumah)</button>
       </div>
@@ -1028,10 +1286,10 @@
       </div>
       <div id="historyList" class="history-list"></div>
       <div class="history-dialog__actions">
-        <button type="button" id="btnExportHistoryMonth" class="btn btn--primary btn--block">Ekspor bulan terpilih (2 JPG)</button>
-        <button type="button" id="btnExportHistory" class="btn btn--secondary btn--block">Ekspor semua riwayat (1 JPG)</button>
-        <button type="button" id="btnHistoryNewMonth" class="btn btn--secondary btn--block">Mulai bulan baru</button>
-        <button type="button" id="btnResetBills" class="btn btn--danger-quiet btn--block">Reset tagihan bulan ini</button>
+        <button type="button" id="btnExportHistoryMonth" class="btn btn--primary btn--block admin-only">Ekspor bulan terpilih (2 JPG)</button>
+        <button type="button" id="btnExportHistory" class="btn btn--secondary btn--block admin-only">Ekspor semua riwayat (1 JPG)</button>
+        <button type="button" id="btnHistoryNewMonth" class="btn btn--secondary btn--block admin-only">Mulai bulan baru</button>
+        <button type="button" id="btnResetBills" class="btn btn--danger-quiet btn--block admin-only">Reset tagihan bulan ini</button>
       </div>
     </div>
   </dialog>
@@ -1115,6 +1373,91 @@
     </form>
   </dialog>
 
+  <dialog id="wargaDetailDialog" class="history-dialog" aria-labelledby="detailName">
+    <div class="history-dialog__panel">
+      <div class="sheet__head">
+        <div>
+          <span id="detailBadge" class="sheet__badge">Riwayat warga</span>
+          <h2 id="detailName">Nama warga</h2>
+          <p id="detailMeta" class="history-row__meta">—</p>
+        </div>
+        <button type="button" id="btnDetailClose" class="icon-btn" aria-label="Tutup riwayat warga">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="detailSummary" class="detail-summary"></div>
+      <div id="detailMonths" class="detail-months"></div>
+
+      <div class="history-dialog__actions">
+        <button type="button" id="btnDetailExportAll" class="btn btn--primary btn--block">Ekspor seluruh riwayat (JPG)</button>
+        <div class="detail-admin admin-only">
+          <button type="button" id="btnDetailEdit" class="btn btn--secondary btn--block">Edit data warga</button>
+          <button type="button" id="btnDetailCorrect" class="btn btn--secondary btn--block">Koreksi setoran bulan aktif</button>
+          <button type="button" id="btnDetailDelete" class="btn btn--danger-quiet btn--block">Hapus warga</button>
+        </div>
+      </div>
+      <p class="history-source">Status minggu memakai target merata: target sampah dibagi 4. Pembayaran di muka membuat minggu berikutnya otomatis lunas.</p>
+    </div>
+  </dialog>
+
+  <dialog id="auditDialog" class="history-dialog" aria-labelledby="auditTitle">
+    <div class="history-dialog__panel">
+      <div class="sheet__head">
+        <div>
+          <span class="sheet__badge">Jejak aktivitas</span>
+          <h2 id="auditTitle">Log aktivitas</h2>
+        </div>
+        <button type="button" id="btnAuditClose" class="icon-btn" aria-label="Tutup log aktivitas">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17" />
+          </svg>
+        </button>
+      </div>
+      <p class="history-dialog__intro">Catatan siapa mengubah apa dan kapan. Waktu memakai jam server Firebase. Entri tidak bisa diubah atau dihapus dari aplikasi.</p>
+      <div id="auditList" class="audit-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="payDialog" class="sheet" aria-labelledby="payTitle">
+    <div class="sheet__panel">
+      <div class="sheet__head">
+        <div>
+          <span class="sheet__badge">Koreksi admin</span>
+          <h2 id="payTitle">Koreksi setoran</h2>
+        </div>
+        <button type="button" id="btnPayClose" class="icon-btn" aria-label="Tutup koreksi setoran">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17" />
+          </svg>
+        </button>
+      </div>
+      <p id="payIntro" class="history-dialog__intro">Ubah rincian minggu bulan aktif. Total sampah dan perelek dihitung ulang otomatis.</p>
+      <form id="formPay" novalidate>
+        <div id="payWeeks" class="pay-grid"></div>
+        <div class="preview">
+          <div class="preview__total"><span>Total setelah koreksi</span><strong id="payTotal">Rp0</strong></div>
+          <p id="payNote">Sampah Rp0 · Perelek Rp0</p>
+        </div>
+        <p id="payError" class="form-error" role="alert" hidden></p>
+        <button id="btnPaySave" type="submit" class="btn btn--primary btn--block">Simpan koreksi</button>
+      </form>
+    </div>
+  </dialog>
+
+  <dialog id="accountDialog" class="confirm" aria-labelledby="accountTitle">
+    <div class="confirm__panel">
+      <h2 id="accountTitle">Akun</h2>
+      <p id="accountDetail">—</p>
+      <div class="confirm__actions">
+        <button type="button" id="btnAccountClose" class="btn btn--secondary">Tutup</button>
+        <button type="button" id="btnLogout" class="btn btn--danger">Keluar</button>
+      </div>
+    </div>
+  </dialog>
+
   <div id="toastBox" class="toast" role="status" aria-live="polite" data-tone="success" hidden>
     <p id="toastText" class="toast__text"></p>
     <div class="toast__actions">
@@ -1134,10 +1477,21 @@
     <span id="toastTimer" class="toast__timer" aria-hidden="true"></span>
   </div>
 
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/13.4.0/firebase-database-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="vendor/xlsx.full.min.js"></script>
   <script src="seed-data.js"></script>
   <script>
     const DB_KEY = "kasrt-excel-db.v1";
+    const PENDING_KEY = DB_KEY + ".pending";
+    const AUDIT_QUEUE_KEY = DB_KEY + ".audit-queue";
+    const PROFILE_KEY = DB_KEY + ".profile";
+    const ROOT = window.KASRT_RT_ROOT || "kasrt";
+    const ADMIN_UID = window.KASRT_ADMIN_UID || "";
+    const ADMIN_EMAIL = window.KASRT_ADMIN_EMAIL || "admin@kasrt.local";
+    const firebaseConfig = window.KASRT_FIREBASE_CONFIG || null;
     const TARIF = 7000;
     const HISTORY_START = "2026-12";
     const rupiah = new Intl.NumberFormat("id-ID");
@@ -1167,10 +1521,671 @@
       toastTimer: null,
       searchTimer: null,
       flashIds: [],
-      savingWarga: false
+      savingWarga: false,
+      editingWargaId: null,
+      detailId: null,
+      payId: null,
+      auditEntries: []
+    };
+
+    const fb = {
+      app: null,
+      auth: null,
+      db: null,
+      user: null,
+      profile: null,
+      role: "warga",
+      ready: false,
+      registering: false,
+      connected: false,
+      remoteReady: false,
+      lastAppliedAt: 0,
+      lastRemoteAt: 0,
+      lastLocalIso: "",
+      lastLocalAt: 0,
+      dbRef: null,
+      auditRef: null,
+      connectedRef: null,
+      dbListener: null,
+      auditListener: null,
+      connectedListener: null,
+      detailUnsubs: []
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function normalizeName(value) {
+      return String(value || "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    function houseDigits(value) {
+      return String(value ?? "").replace(/\D/g, "").replace(/^0+(?=\d)/, "");
+    }
+
+    function housePassword(value) {
+      const digits = houseDigits(value);
+      return digits ? digits.padStart(6, "0").slice(0, 20) : "";
+    }
+
+    function wargaEmail(value) {
+      const digits = houseDigits(value);
+      return digits ? "warga" + digits + "@kasrt.local" : "";
+    }
+
+    function currentUserName() {
+      return (fb.profile && fb.profile.nama) || (fb.user && fb.user.email) || "Pengguna";
+    }
+
+    function isAdmin() {
+      return fb.role === "admin" || (fb.user && fb.user.uid === ADMIN_UID);
+    }
+
+    function requireAdmin() {
+      if (isAdmin()) return true;
+      showToast("Hanya admin yang boleh melakukan tindakan ini.", { tone: "error", duration: 6000 });
+      return false;
+    }
+
+    function setSyncState(stateName, text) {
+      const pill = $("syncStatus");
+      if (!pill) return;
+      pill.dataset.state = stateName;
+      const label = pill.querySelector(".status-pill__text");
+      if (label) label.textContent = text || ({
+        online: "Tersinkron",
+        saving: "Menyimpan…",
+        offline: "Offline",
+        error: "Gagal sinkron"
+      }[stateName] || "Menghubungkan…");
+      pill.title = text || label.textContent;
+    }
+
+    function showAuthError(message) {
+      const box = $("authError");
+      box.textContent = message || "";
+      box.hidden = !message;
+    }
+
+    function clearAuthError() {
+      showAuthError("");
+    }
+
+    function setAuthTab(tab) {
+      const isAdminTab = tab === "admin";
+      $("formLoginWarga").hidden = isAdminTab;
+      $("formLoginAdmin").hidden = !isAdminTab;
+      $("formRegister").hidden = true;
+      document.querySelectorAll(".auth__tab").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(btn.dataset.authTab === tab));
+      });
+      clearAuthError();
+      const input = isAdminTab ? $("loginAdminUser") : $("loginNoRumah");
+      setTimeout(() => input && input.focus(), 40);
+    }
+
+    function showRegister(show) {
+      $("formRegister").hidden = !show;
+      $("formLoginWarga").hidden = show;
+      $("formLoginAdmin").hidden = true;
+      document.querySelectorAll(".auth__tab").forEach((btn) => {
+        btn.setAttribute("aria-selected", String(show ? false : btn.dataset.authTab === "warga"));
+      });
+      clearAuthError();
+      if (show) setTimeout(() => $("regNama").focus(), 40);
+      else {
+        document.querySelector('[data-auth-tab="warga"]').setAttribute("aria-selected", "true");
+        setTimeout(() => $("loginNoRumah").focus(), 40);
+      }
+    }
+
+    function lockApp() {
+      document.body.classList.add("auth-locked");
+      $("authGate").hidden = false;
+      setSyncState("offline", "Belum masuk");
+    }
+
+    function unlockApp() {
+      document.body.classList.remove("auth-locked");
+      $("authGate").hidden = true;
+    }
+
+    function applyRoleUI() {
+      const admin = isAdmin();
+      document.body.classList.toggle("role-admin", admin);
+      document.body.classList.toggle("role-warga", !admin);
+      const name = currentUserName();
+      $("accountName").textContent = name;
+      $("accountRole").textContent = admin ? "Admin RT" : "Warga";
+      $("accountAvatar").textContent = initials(name);
+      $("accountDetail").textContent = admin
+        ? "Masuk sebagai admin. Anda dapat mengubah data warga, setoran, dan riwayat. Semua perubahan tercatat di log aktivitas."
+        : "Masuk sebagai warga" + (fb.profile && fb.profile.no ? " rumah No. " + fb.profile.no : "")
+          + ". Anda dapat melihat status dan mengekspor riwayat rumah sendiri.";
+      if (!admin) {
+        ["sheet", "wargaDialog", "payDialog"].forEach((id) => {
+          const el = $(id);
+          if (el && el.open) el.close();
+        });
+      }
+    }
+
+    function readJsonStorage(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (err) {
+        return fallback;
+      }
+    }
+
+    function readPending() {
+      const value = readJsonStorage(PENDING_KEY, null);
+      return value && Array.isArray(value.warga) ? value : null;
+    }
+
+    function writePending(payload) {
+      try { localStorage.setItem(PENDING_KEY, JSON.stringify(payload)); } catch (err) { console.error(err); }
+    }
+
+    function clearPending() {
+      try { localStorage.removeItem(PENDING_KEY); } catch (err) { console.error(err); }
+    }
+
+    function readAuditQueue() {
+      const value = readJsonStorage(AUDIT_QUEUE_KEY, []);
+      return Array.isArray(value) ? value : [];
+    }
+
+    function writeAuditQueue(items) {
+      try { localStorage.setItem(AUDIT_QUEUE_KEY, JSON.stringify(items.slice(-200))); } catch (err) { console.error(err); }
+    }
+
+    function buildRegistry() {
+      const registry = {};
+      state.warga.forEach((w) => {
+        const no = houseNoNumber(w);
+        if (!no) return;
+        registry[no] = {
+          nama: w.nama || "Tanpa nama",
+          wargaId: String(w.id),
+          no
+        };
+      });
+      return registry;
+    }
+
+    function pushRemote(payload) {
+      if (!isAdmin() || !fb.db || !fb.remoteReady) return;
+      const registry = buildRegistry();
+      const updates = {};
+      updates["db"] = payload;
+      updates["registry"] = registry;
+      fb.lastLocalIso = payload.savedAt;
+      fb.lastLocalAt = Date.now();
+      fb.db.ref(ROOT).update(updates).then(() => {
+        const at = Date.parse(payload.savedAt || "");
+        if (Number.isFinite(at)) fb.lastAppliedAt = Math.max(fb.lastAppliedAt, at);
+        if (fb.connected) {
+          const pending = readPending();
+          if (!pending || pending.savedAt === payload.savedAt) clearPending();
+        }
+        setSyncState(fb.connected ? "online" : "offline", fb.connected ? "Tersinkron" : "Offline · menunggu");
+      }).catch((err) => {
+        console.error(err);
+        setSyncState("error", "Gagal sinkron");
+        showToast("Data tersimpan di perangkat, tetapi gagal dikirim ke server. Akan dicoba lagi saat online.", { tone: "error", duration: 9000 });
+      });
+    }
+
+    function flushPending() {
+      if (!isAdmin() || !fb.connected || !fb.remoteReady) return;
+      const pending = readPending();
+      if (!pending) return;
+      const at = Date.parse(pending.savedAt || "");
+      if (Number.isFinite(at) && at <= fb.lastRemoteAt) {
+        clearPending();
+        return;
+      }
+      pushRemote(pending);
+    }
+
+    function queueAudit(entry) {
+      if (!isAdmin()) return;
+      const queue = readAuditQueue();
+      queue.push(entry);
+      writeAuditQueue(queue);
+      flushAuditQueue();
+    }
+
+    function logAudit(aksi, detail, extra = {}) {
+      if (!isAdmin()) return;
+      queueAudit({
+        at: Date.now(),
+        uid: (fb.user && fb.user.uid) || "",
+        nama: currentUserName(),
+        role: fb.role,
+        aksi,
+        detail: String(detail || ""),
+        ...extra
+      });
+    }
+
+    async function flushAuditQueue() {
+      if (!isAdmin() || !fb.db || !fb.connected) return;
+      const queue = readAuditQueue();
+      if (!queue.length) return;
+      const ref = fb.db.ref(ROOT + "/audit");
+      const remaining = [];
+      for (const item of queue) {
+        try {
+          const payload = { ...item, clientAt: item.at, at: firebase.database.ServerValue.TIMESTAMP };
+          await ref.push(payload);
+        } catch (err) {
+          console.error(err);
+          remaining.push(item);
+        }
+      }
+      writeAuditQueue(remaining);
+    }
+
+    function renderAudit() {
+      const list = $("auditList");
+      if (!list) return;
+      const entries = state.auditEntries.slice().sort((a, b) => num(b.at) - num(a.at));
+      if (!entries.length) {
+        list.innerHTML = '<p class="history-empty">Belum ada aktivitas tercatat. Setiap perubahan admin akan muncul di sini.</p>';
+        return;
+      }
+      const fmt = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" });
+      list.innerHTML = entries.map((entry) => {
+        const at = num(entry.at || entry.clientAt);
+        const when = at ? fmt.format(new Date(at)) : "—";
+        const extra = [entry.before, entry.after].filter(Boolean).join(" → ");
+        return `
+          <article class="audit-item">
+            <div class="audit-item__top">
+              <span class="audit-item__who">${esc(entry.nama || entry.uid || "Petugas")}<span class="audit-item__role">${esc(entry.role || "admin")}</span></span>
+              <span class="audit-item__time">${esc(when)}</span>
+            </div>
+            <p class="audit-item__action">${esc(entry.aksi || "Perubahan")}</p>
+            <p class="audit-item__detail">${esc(entry.detail || "")}${extra ? " · " + esc(extra) : ""}</p>
+          </article>`;
+      }).join("");
+    }
+
+    function stopSubscriptions() {
+      if (fb.dbRef && fb.dbListener) fb.dbRef.off("value", fb.dbListener);
+      if (fb.auditRef && fb.auditListener) fb.auditRef.off("value", fb.auditListener);
+      if (fb.connectedRef && fb.connectedListener) fb.connectedRef.off("value", fb.connectedListener);
+      fb.dbListener = null;
+      fb.auditListener = null;
+      fb.connectedListener = null;
+      fb.remoteReady = false;
+    }
+
+    function subscribeConnection() {
+      fb.connectedRef = fb.db.ref(".info/connected");
+      fb.connectedListener = (snap) => {
+        fb.connected = snap.val() === true;
+        setSyncState(fb.connected ? "online" : "offline", fb.connected ? "Tersinkron" : "Offline · data tersimpan");
+        if (fb.connected) {
+          window.setTimeout(flushPending, 1200);
+          flushAuditQueue();
+        }
+      };
+      fb.connectedRef.on("value", fb.connectedListener);
+    }
+
+    function subscribeAudit() {
+      if (!isAdmin()) return;
+      fb.auditRef = fb.db.ref(ROOT + "/audit").limitToLast(300);
+      fb.auditListener = (snap) => {
+        const value = snap.val() || {};
+        state.auditEntries = Object.keys(value).map((id) => ({ id, ...(value[id] || {}) }));
+        renderAudit();
+      };
+      fb.auditRef.on("value", fb.auditListener);
+    }
+
+    function bootstrapRemote() {
+      if (!state.loaded || !state.warga.length) {
+        const pending = readPending();
+        if (pending) {
+          applyDb(pending);
+        } else {
+          bootData();
+        }
+      }
+      if (isAdmin()) saveDb({ quiet: true });
+      else {
+        state.loaded = true;
+        state.updatedAt = new Date();
+        recalculate();
+        render();
+      }
+    }
+
+    function subscribeDb() {
+      fb.dbRef = fb.db.ref(ROOT + "/db");
+      return new Promise((resolve) => {
+        let first = true;
+        fb.dbListener = (snap) => {
+          const remote = snap.val();
+          if (!remote) {
+            fb.remoteReady = true;
+            bootstrapRemote();
+            if (first) { first = false; resolve(); }
+            return;
+          }
+
+          const at = Date.parse(remote.savedAt || "");
+          const echo = Boolean(remote.savedAt && remote.savedAt === fb.lastLocalIso);
+          if (Number.isFinite(at) && !echo) fb.lastRemoteAt = Math.max(fb.lastRemoteAt, at);
+          const pending = readPending();
+          const pendingAt = pending ? Date.parse(pending.savedAt || "") : 0;
+          if (pending && pendingAt > (Number.isFinite(at) ? at : 0) && isAdmin()) {
+            fb.remoteReady = true;
+            if (!state.loaded) applyDb(pending);
+            flushPending();
+            if (first) { first = false; resolve(); }
+            return;
+          }
+
+          if (Number.isFinite(at) && at <= fb.lastAppliedAt && !first) {
+            resolve();
+            return;
+          }
+          if (Number.isFinite(at)) fb.lastAppliedAt = Math.max(fb.lastAppliedAt, at);
+          fb.remoteReady = true;
+          applyDb(remote, { external: true, echo });
+          if (!echo) {
+            const stale = readPending();
+            const staleAt = stale ? Date.parse(stale.savedAt || "") : NaN;
+            if (Number.isFinite(staleAt) && staleAt <= (Number.isFinite(at) ? at : 0)) clearPending();
+          }
+          if (first) { first = false; resolve(); }
+        };
+        fb.dbRef.on("value", fb.dbListener);
+      });
+    }
+
+    async function loadProfile(user) {
+      const ref = fb.db.ref(ROOT + "/users/" + user.uid);
+      let profile = null;
+      try {
+        const snap = await ref.get();
+        profile = snap.val();
+      } catch (err) {
+        const cached = readJsonStorage(PROFILE_KEY, null);
+        if (cached && cached.uid === user.uid && cached.profile) {
+          profile = cached.profile;
+        } else {
+          throw new Error("Tidak dapat memuat profil. Sambungkan internet lalu coba lagi.");
+        }
+      }
+      if (profile) {
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ uid: user.uid, profile })); } catch (err) { console.error(err); }
+      }
+      if (user.uid === ADMIN_UID) {
+        fb.role = "admin";
+        fb.profile = profile && typeof profile === "object"
+          ? { ...profile, role: "admin", nama: profile.nama || "Admin RT" }
+          : { role: "admin", nama: "Admin RT", email: ADMIN_EMAIL };
+        if (!profile) {
+          try { await ref.set(fb.profile); } catch (err) { console.error(err); }
+        }
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ uid: user.uid, profile: fb.profile })); } catch (err) { console.error(err); }
+        return;
+      }
+
+      if (!profile || profile.role !== "warga" || !profile.wargaId) {
+        await fb.auth.signOut();
+        throw new Error("Akun ini belum terdaftar sebagai warga. Daftar lewat tab Warga, atau hubungi admin RT.");
+      }
+      fb.profile = profile;
+      fb.role = "warga";
+    }
+
+    async function startRealtime() {
+      fb.ready = true;
+      applyRoleUI();
+      unlockApp();
+      setSyncState(fb.connected ? "online" : "saving", fb.connected ? "Tersinkron" : "Menyinkronkan…");
+
+      if (!state.loaded) {
+        const stored = readStoredDb();
+        if (stored) {
+          try {
+            applyDb(stored);
+          } catch (err) {
+            console.error(err);
+          }
+        } else {
+          state.bulanAktif = currentMonthKey();
+          state.loaded = true;
+          state.updatedAt = new Date();
+          recalculate();
+          render();
+        }
+      }
+
+      subscribeConnection();
+      subscribeAudit();
+      await Promise.race([
+        subscribeDb(),
+        new Promise((resolve) => setTimeout(resolve, 6000))
+      ]);
+      setSyncState(fb.connected ? "online" : "offline", fb.connected ? "Tersinkron" : "Offline · data tersimpan");
+    }
+
+    async function handleAuthState(user) {
+      if (fb.registering) return;
+      if (!user) {
+        stopSubscriptions();
+        fb.ready = false;
+        fb.user = null;
+        fb.profile = null;
+        fb.role = "warga";
+        lockApp();
+        setAuthTab("warga");
+        return;
+      }
+      if (fb.ready && fb.user && fb.user.uid === user.uid) return;
+      fb.user = user;
+      clearAuthError();
+      try {
+        await loadProfile(user);
+        await startRealtime();
+      } catch (err) {
+        console.error(err);
+        fb.ready = false;
+        lockApp();
+        showAuthError(err.message || "Gagal memuat akun.");
+      }
+    }
+
+    async function initFirebase() {
+      if (!firebaseConfig || !window.firebase) {
+        showAuthError("Konfigurasi Firebase tidak ditemukan. Periksa firebase-config.js.");
+        return;
+      }
+      try {
+        fb.app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(firebaseConfig);
+        fb.auth = firebase.auth();
+        fb.db = firebase.database();
+        try {
+          await fb.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);
+        } catch (err) {
+          console.warn("Persistensi auth tidak tersedia.", err);
+        }
+        fb.auth.onAuthStateChanged(handleAuthState);
+      } catch (err) {
+        console.error(err);
+        showAuthError("Firebase gagal dimuat. Periksa koneksi lalu muat ulang halaman.");
+      }
+    }
+
+    function authErrorMessage(err) {
+      const code = err && err.code ? err.code : "";
+      const messages = {
+        "auth/invalid-credential": "No rumah atau password salah.",
+        "auth/wrong-password": "Password salah.",
+        "auth/user-not-found": "Akun belum terdaftar. Silakan daftar dulu.",
+        "auth/invalid-email": "Format akun tidak valid.",
+        "auth/email-already-in-use": "Akun untuk rumah ini sudah terdaftar. Masuk dengan password no rumah.",
+        "auth/weak-password": "Password terlalu lemah. Gunakan no rumah (minimal 6 digit).",
+        "auth/too-many-requests": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
+        "auth/network-request-failed": "Tidak ada koneksi. Sambungkan internet lalu coba lagi.",
+        "auth/operation-not-allowed": "Login email/password belum diaktifkan di Firebase."
+      };
+      return messages[code] || (err && err.message) || "Terjadi kesalahan. Coba lagi.";
+    }
+
+    function setButtonBusy(btn, busy, busyText) {
+      if (!btn) return;
+      if (busy) {
+        btn.dataset.label = btn.textContent;
+        btn.disabled = true;
+        btn.innerHTML = '<span class="spinner" aria-hidden="true"></span>' + esc(busyText || "Memproses…");
+      } else {
+        btn.disabled = false;
+        btn.textContent = btn.dataset.label || btn.textContent;
+      }
+    }
+
+    async function loginAdmin(event) {
+      event.preventDefault();
+      clearAuthError();
+      const username = $("loginAdminUser").value.trim();
+      const password = $("loginAdminPass").value;
+      if (!username || !password) {
+        showAuthError("Isi username dan password admin.");
+        return;
+      }
+      const email = username.includes("@") ? username : (username.toLowerCase() === "admin" ? ADMIN_EMAIL : username);
+      const btn = event.target.querySelector('button[type="submit"]');
+      setButtonBusy(btn, true, "Masuk…");
+      try {
+        await fb.auth.signInWithEmailAndPassword(email, password);
+      } catch (err) {
+        showAuthError(authErrorMessage(err));
+      } finally {
+        setButtonBusy(btn, false);
+      }
+    }
+
+    async function loginWarga(event) {
+      event.preventDefault();
+      clearAuthError();
+      const no = houseDigits($("loginNoRumah").value);
+      const password = $("loginPassWarga").value;
+      if (!no) {
+        showAuthError("Isi no rumah.");
+        return;
+      }
+      if (!password) {
+        showAuthError("Isi password. Password memakai no rumah.");
+        return;
+      }
+      const btn = event.target.querySelector('button[type="submit"]');
+      setButtonBusy(btn, true, "Masuk…");
+      try {
+        await fb.auth.signInWithEmailAndPassword(wargaEmail(no), password);
+      } catch (err) {
+        showAuthError(authErrorMessage(err));
+      } finally {
+        setButtonBusy(btn, false);
+      }
+    }
+
+    async function registerWarga(event) {
+      event.preventDefault();
+      clearAuthError();
+      const nama = $("regNama").value.trim();
+      const no = houseDigits($("regNoRumah").value);
+      const password = $("regPass").value;
+      if (!nama || !no) {
+        showAuthError("Isi nama dan no rumah.");
+        return;
+      }
+      if (password !== housePassword(no)) {
+        showAuthError("Password harus sama dengan no rumah, ditambah nol di depan sampai 6 digit. Rumah " + no + " → " + housePassword(no) + ".");
+        return;
+      }
+
+      const btn = event.target.querySelector('button[type="submit"]');
+      setButtonBusy(btn, true, "Mendaftar…");
+      fb.registering = true;
+      try {
+        let registry = null;
+        try {
+          const snap = await fb.db.ref(ROOT + "/registry/" + no).get();
+          registry = snap.val();
+        } catch (err) {
+          console.error(err);
+        }
+        if (!registry) throw new Error("No rumah " + no + " belum terdaftar di data RT. Hubungi admin.");
+        if (normalizeName(registry.nama) !== normalizeName(nama)) {
+          throw new Error("Nama tidak cocok dengan rumah No. " + no + " (" + registry.nama + "). Isi nama sesuai data RT.");
+        }
+
+        let cred = null;
+        try {
+          cred = await fb.auth.createUserWithEmailAndPassword(wargaEmail(no), password);
+        } catch (err) {
+          if (err && err.code === "auth/email-already-in-use") {
+            cred = await fb.auth.signInWithEmailAndPassword(wargaEmail(no), password);
+          } else {
+            throw err;
+          }
+        }
+
+        const user = cred && cred.user;
+        if (!user) throw new Error("Akun gagal dibuat.");
+        fb.user = user;
+        const profile = {
+          role: "warga",
+          nama: registry.nama,
+          no: Number(no),
+          wargaId: String(registry.wargaId),
+          email: wargaEmail(no)
+        };
+        try {
+          await fb.db.ref(ROOT + "/users/" + user.uid).set(profile);
+        } catch (err) {
+          console.error(err);
+          throw new Error("Akun dibuat, tetapi profil warga gagal disimpan. Hubungi admin RT.");
+        }
+        fb.registering = false;
+        fb.profile = profile;
+        fb.role = "warga";
+        await startRealtime();
+        showToast("Selamat datang, " + registry.nama + ". Akun rumah No. " + no + " aktif.", { duration: 7000 });
+      } catch (err) {
+        fb.registering = false;
+        console.error(err);
+        showAuthError(authErrorMessage(err));
+        if (fb.user) {
+          try { await fb.auth.signOut(); } catch (signErr) { console.error(signErr); }
+        }
+      } finally {
+        setButtonBusy(btn, false);
+      }
+    }
+
+    async function signOutNow() {
+      try {
+        await fb.auth.signOut();
+      } catch (err) {
+        console.error(err);
+      }
+      if ($("accountDialog").open) $("accountDialog").close();
+      lockApp();
+      setAuthTab("warga");
+      $("loginPassWarga").value = "";
+      $("loginAdminPass").value = "";
+      $("regPass").value = "";
+    }
 
     function esc(value) {
       return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
@@ -1537,10 +2552,10 @@
       }
     }
 
-    function saveDb({ quiet = false } = {}) {
+    function saveDb({ quiet = false, remote = true } = {}) {
       syncActiveHistory();
       const payload = {
-        version: 1,
+        version: 2,
         savedAt: new Date().toISOString(),
         bulanAktif: state.bulanAktif || currentMonthKey(),
         warga: state.warga,
@@ -1551,7 +2566,6 @@
       try {
         localStorage.setItem(DB_KEY, JSON.stringify(payload));
         state.updatedAt = new Date(payload.savedAt);
-        return true;
       } catch (err) {
         console.error(err);
         if (!quiet) {
@@ -1559,6 +2573,13 @@
         }
         return false;
       }
+
+      if (remote && isAdmin() && fb.ready) {
+        writePending(payload);
+        if (fb.remoteReady) pushRemote(payload);
+        setSyncState(fb.connected ? "saving" : "offline", fb.connected ? "Menyimpan…" : "Offline · tersimpan");
+      }
+      return true;
     }
 
     function recalculate() {
@@ -1573,7 +2594,7 @@
       }, 0);
     }
 
-    function applyDb(db, { external = false } = {}) {
+    function applyDb(db, { external = false, echo = false } = {}) {
       if (!db || !Array.isArray(db.warga)) {
         throw new Error("Struktur data tidak dikenali.");
       }
@@ -1586,10 +2607,19 @@
         state.riwayat = previousHistory.filter((entry) => entry && entry.bulan && Array.isArray(entry.warga));
       }
       state.bulanAktif = /^\d{4}-\d{2}$/.test(String(db.bulanAktif || "")) ? db.bulanAktif : currentMonthKey();
-      state.aktif = null;
-      state.lastTrxId = null;
+      const previousActive = state.aktif;
+      const previousLastTrx = state.lastTrxId;
+      if (echo) {
+        state.aktif = previousActive
+          ? state.warga.find((w) => String(w.id) === String(previousActive.id)) || null
+          : null;
+        state.lastTrxId = previousLastTrx;
+      } else {
+        state.aktif = null;
+        state.lastTrxId = null;
+      }
       const hadSheetOpen = $("sheet").open;
-      if (hadSheetOpen) $("sheet").close();
+      if (hadSheetOpen && !echo) $("sheet").close();
       if (!external) hideToast();
       state.updatedAt = db.savedAt ? new Date(db.savedAt) : new Date();
       if (Number.isNaN(state.updatedAt.getTime())) state.updatedAt = new Date();
@@ -1597,8 +2627,11 @@
       recalculate();
       render();
       if ($("wargaDialog").open) updateNoRumahHint();
-      if (external && hadSheetOpen) {
-        showToast("Data diperbarui dari tab lain.", { duration: 5000 });
+      if ($("wargaDetailDialog").open && state.detailId) renderWargaDetail(state.detailId);
+      if ($("payDialog").open && state.payId) renderPayDialog(state.payId);
+      if ($("historyDialog").open) renderHistoryDialog();
+      if (external && hadSheetOpen && !echo) {
+        showToast("Data diperbarui real-time dari perangkat lain.", { duration: 5000 });
       }
     }
 
@@ -1615,7 +2648,6 @@
 
       if (window.SEED_KAS_RT && Array.isArray(window.SEED_KAS_RT.warga)) {
         applyDb(window.SEED_KAS_RT);
-        saveDb({ quiet: true });
         return;
       }
 
@@ -2694,6 +3726,7 @@
     }
 
     async function startNewMonth() {
+      if (!requireAdmin()) return;
       if (!state.warga.length) {
         showToast("Impor data warga sebelum memulai bulan baru.", { tone: "error", duration: 6000 });
         return;
@@ -2743,6 +3776,10 @@
         return;
       }
 
+      logAudit("Mulai bulan baru", monthTitle(active) + " → " + monthTitle(next), {
+        before: "Bulan aktif " + active,
+        after: "Bulan aktif " + next
+      });
       recalculate();
       render();
       renderHistoryDialog();
@@ -2750,6 +3787,7 @@
     }
 
     async function resetBills() {
+      if (!requireAdmin()) return;
       if (!state.warga.length) {
         showToast("Belum ada warga yang bisa direset.", { tone: "error", duration: 6000 });
         return;
@@ -2784,6 +3822,10 @@
         return;
       }
 
+      logAudit("Reset tagihan", "Semua setoran " + monthTitle(active) + " menjadi Rp0", {
+        before: "Total " + formatRp(previous.warga.reduce((sum, w) => sum + num(w.masukSampah) + num(w.masukPerelek), 0)),
+        after: "Total Rp0"
+      });
       recalculate();
       render();
       renderHistoryDialog();
@@ -2791,7 +3833,7 @@
     }
 
     async function importExcel(file) {
-      if (!file || state.importBusy) return;
+      if (!requireAdmin() || !file || state.importBusy) return;
       if (!window.XLSX) {
         showToast("Pustaka Excel belum termuat. Periksa folder vendor.", { tone: "error", duration: 8000 });
         return;
@@ -2818,6 +3860,9 @@
 
         applyDb({ ...db, savedAt: new Date().toISOString() });
         saveDb({ quiet: true });
+        logAudit("Impor Excel", file.name + " · " + db.warga.length + " warga", {
+          after: "Data warga diganti dari file Excel"
+        });
         showToast(db.warga.length + " warga berhasil diimpor dari Excel.", { duration: 7000 });
       } catch (err) {
         console.error(err);
@@ -2912,6 +3957,10 @@
     function bukaModal(id) {
       const w = state.warga.find((item) => String(item.id) === String(id));
       if (!w) return;
+      if (!isAdmin()) {
+        openWargaDetail(w.id);
+        return;
+      }
 
       state.aktif = w;
       const status = statusOf(w);
@@ -3081,7 +4130,7 @@
     }
 
     async function hapusWarga() {
-      if (!state.aktif) return;
+      if (!requireAdmin() || !state.aktif) return;
 
       const active = state.aktif;
       const ok = await askConfirm({
@@ -3104,6 +4153,11 @@
         const previousRiwayat = state.riwayat;
         state.warga = state.warga.filter((w) => String(w.id) !== String(active.id));
         state.transaksi = state.transaksi.filter((trx) => String(trx.idWarga) !== String(active.id));
+        state.riwayat = state.riwayat.map((entry) => ({
+          ...entry,
+          warga: (entry.warga || []).filter((w) => String(w.id) !== String(active.id)),
+          transaksi: (entry.transaksi || []).filter((trx) => String(trx.idWarga) !== String(active.id))
+        }));
         state.aktif = null;
         if (!saveDb({ quiet: true })) {
           state.warga = previousWarga;
@@ -3113,7 +4167,13 @@
           throw new Error("Data gagal disimpan di perangkat.");
         }
 
+        logAudit("Hapus warga", (active.nama || "Warga") + " · " + (active.nomor || "-"), {
+          wargaId: String(active.id),
+          wargaNama: active.nama || "",
+          before: "Target sampah " + formatRp(active.targetSampah)
+        });
         $("sheet").close();
+        if ($("wargaDetailDialog").open) $("wargaDetailDialog").close();
         recalculate();
         render();
         showToast((active.nama || "Warga") + " dihapus dari daftar.", { duration: 6000 });
@@ -3150,10 +4210,18 @@
       }
 
       const no = Number(raw);
-      const occupant = state.warga.find((w) => houseNoNumber(w) === no);
+      const occupant = state.warga.find((w) =>
+        houseNoNumber(w) === no && (!state.editingWargaId || String(w.id) !== String(state.editingWargaId))
+      );
       if (!occupant) {
         hint.textContent = "No. " + no + " tersedia.";
         hint.classList.add("field-hint--free");
+        return;
+      }
+
+      if (state.editingWargaId) {
+        hint.textContent = "No. " + no + " sudah dipakai " + (occupant.nama || "warga lain") + ". Pilih nomor lain.";
+        hint.classList.add("field-hint--error");
         return;
       }
 
@@ -3166,12 +4234,32 @@
       hint.classList.add("field-hint--shift");
     }
 
-    function openWargaDialog() {
+    function openWargaDialog(id) {
+      if (!requireAdmin()) return;
+      const editing = id ? findWargaById(id) : null;
+      state.editingWargaId = editing ? editing.id : null;
       $("formWarga").reset();
-      $("inputTargetSampah").value = "15.000";
-      $("inputTargetPerelek").value = "10.000";
       $("wargaError").textContent = "";
       $("wargaError").hidden = true;
+
+      if (editing) {
+        $("wargaDialogTitle").textContent = "Edit warga";
+        $("wargaDialog").querySelector(".sheet__badge").textContent = "Ubah data";
+        $("btnSimpanWarga").textContent = "Simpan perubahan";
+        $("inputNamaWarga").value = editing.nama || "";
+        $("inputBlok").value = editing.blok || "";
+        $("inputNoRumah").value = editing.no ?? "";
+        $("inputTargetSampah").value = num(editing.targetSampah).toLocaleString("id-ID");
+        $("inputTargetPerelek").value = num(editing.targetPerelek).toLocaleString("id-ID");
+        $("inputWaWarga").value = editing.noWa || "";
+      } else {
+        $("wargaDialogTitle").textContent = "Tambah warga";
+        $("wargaDialog").querySelector(".sheet__badge").textContent = "Warga baru";
+        $("btnSimpanWarga").textContent = "Simpan warga";
+        $("inputTargetSampah").value = "15.000";
+        $("inputTargetPerelek").value = "10.000";
+      }
+
       updateNoRumahHint();
       if (!$("wargaDialog").open) $("wargaDialog").showModal();
       setTimeout(() => $("inputNamaWarga").focus(), 40);
@@ -3179,7 +4267,7 @@
 
     function saveWarga(event) {
       event.preventDefault();
-      if (state.savingWarga) return;
+      if (!requireAdmin() || state.savingWarga) return;
 
       const error = $("wargaError");
       const nama = $("inputNamaWarga").value.trim();
@@ -3200,6 +4288,61 @@
         error.textContent = "Nomor rumah harus angka bulat minimal 1.";
         error.hidden = false;
         $("inputNoRumah").focus();
+        return;
+      }
+
+      if (state.editingWargaId) {
+        const current = findWargaById(state.editingWargaId);
+        if (!current) {
+          error.textContent = "Data warga yang diedit tidak ditemukan.";
+          error.hidden = false;
+          return;
+        }
+        const no = rawNo ? Number(rawNo) : (houseNoNumber(current) || nextHouseNo());
+        const occupant = state.warga.find((w) =>
+          houseNoNumber(w) === no && String(w.id) !== String(current.id)
+        );
+        if (occupant) {
+          error.textContent = "No. " + no + " sudah dipakai " + (occupant.nama || "warga lain") + ". Pilih nomor lain.";
+          error.hidden = false;
+          $("inputNoRumah").focus();
+          return;
+        }
+
+        const before = (current.nama || "") + " · " + (current.nomor || "-")
+          + " · target " + formatRp(current.targetSampah);
+        const updated = {
+          ...current,
+          nama,
+          blok,
+          no,
+          noWa,
+          targetSampah,
+          targetPerelek
+        };
+        updated.nomor = houseLabel(updated);
+        state.warga = sortWargaList(state.warga.map((w) => String(w.id) === String(current.id) ? updated : w));
+        state.savingWarga = true;
+        const saved = saveDb({ quiet: true });
+        state.savingWarga = false;
+        if (!saved) {
+          state.warga = sortWargaList(state.warga.map((w) => String(w.id) === String(current.id) ? current : w));
+          error.textContent = "Data gagal disimpan. Coba lagi.";
+          error.hidden = false;
+          return;
+        }
+        state.editingWargaId = null;
+        logAudit("Edit warga", nama + " · " + (updated.nomor || "Tanpa nomor"), {
+          wargaId: String(current.id),
+          wargaNama: nama,
+          before,
+          after: nama + " · " + updated.nomor + " · target " + formatRp(targetSampah)
+        });
+        $("wargaDialog").close();
+        recalculate();
+        render();
+        if ($("wargaDetailDialog").open) renderWargaDetail(current.id);
+        showToast("Data " + nama + " diperbarui.", { duration: 6000 });
         return;
       }
 
@@ -3261,6 +4404,13 @@
       state.flashIds = shiftedIds.concat(warga.id);
       recalculate();
       render();
+      logAudit("Tambah warga", nama + " · " + (warga.nomor || ("No. " + no)), {
+        wargaId: String(warga.id),
+        wargaNama: nama,
+        after: shiftedIds.length
+          ? shiftedIds.length + " nomor bergeser +1"
+          : "Nomor baru tanpa pergeseran"
+      });
 
       const flash = state.flashIds;
       window.setTimeout(() => {
@@ -3300,9 +4450,403 @@
       return "TRX-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7).toUpperCase();
     }
 
+    function findWargaById(id) {
+      return state.warga.find((item) => String(item.id) === String(id)) || null;
+    }
+
+    function latestArchivedWarga(id) {
+      const months = historyMonths();
+      for (const entry of months) {
+        const found = (entry.warga || []).find((item) => String(item.id) === String(id));
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function historyForWarga(id) {
+      return historyMonthKeys().map((key) => {
+        const entry = entryForMonth(key);
+        const w = entry && Array.isArray(entry.warga)
+          ? entry.warga.find((item) => String(item.id) === String(id))
+          : null;
+        return { key, entry, w };
+      }).filter((row) => row.entry && row.w);
+    }
+
+    function weekStates(w) {
+      const target = num(w && w.targetSampah);
+      const weeks = Array.isArray(w && w.minggu) ? w.minggu : [];
+      let cumulative = 0;
+      return [1, 2, 3, 4].map((week) => {
+        const item = weeks.find((entry) => num(entry.minggu) === week);
+        const sampah = item ? num(item.sampah) : 0;
+        const perelek = item ? num(item.perelek) : 0;
+        cumulative += sampah;
+        const quota = target > 0 ? (target * week) / 4 : 0;
+        let stateName = "unpaid";
+        if (target > 0) {
+          stateName = cumulative >= quota - 0.5 ? "paid" : (cumulative > 0 ? "partial" : "unpaid");
+        } else {
+          stateName = sampah + perelek > 0 ? "paid" : "unpaid";
+        }
+        return { week, sampah, perelek, cumulative, state: stateName };
+      });
+    }
+
+    function monthStatus(w) {
+      if (!w) return { label: "Belum terdaftar", state: "unpaid" };
+      const sampah = num(w.masukSampah);
+      const perelek = num(w.masukPerelek);
+      const target = num(w.targetSampah);
+      if (target > 0 && sampah >= target) return { label: "Lunas", state: "paid" };
+      if (sampah > 0 || perelek > 0) return { label: "Sebagian", state: "partial" };
+      return { label: "Nunggak", state: "unpaid" };
+    }
+
+    function renderWargaDetail(id) {
+      const base = findWargaById(id) || latestArchivedWarga(id);
+      if (!base) {
+        if ($("wargaDetailDialog").open) $("wargaDetailDialog").close();
+        return;
+      }
+      state.detailId = id;
+      const current = findWargaById(id);
+      const rows = historyForWarga(id);
+      const status = monthStatus(base);
+      const totalSampah = rows.reduce((sum, row) => sum + num(row.w.masukSampah), 0);
+      const totalPerelek = rows.reduce((sum, row) => sum + num(row.w.masukPerelek), 0);
+
+      $("detailBadge").textContent = isAdmin() ? "Riwayat warga" : "Riwayat rumah saya";
+      $("detailName").textContent = base.nama || "Tanpa nama";
+      $("detailMeta").textContent = (base.nomor || "Tanpa nomor")
+        + " · Target sampah " + formatRp(base.targetSampah)
+        + " · " + rows.length + " bulan tercatat";
+
+      $("detailSummary").innerHTML = `
+        <dl class="detail-stat"><dt>Status bulan ini</dt><dd>${esc(status.label)}</dd></dl>
+        <dl class="detail-stat"><dt>Total sampah</dt><dd>${formatRp(totalSampah)}</dd></dl>
+        <dl class="detail-stat"><dt>Total perelek</dt><dd>${formatRp(totalPerelek)}</dd></dl>
+        <dl class="detail-stat"><dt>Bulan tercatat</dt><dd>${rows.length} bulan</dd></dl>`;
+
+      if (!rows.length) {
+        $("detailMonths").innerHTML = '<p class="history-empty">Belum ada riwayat setoran untuk warga ini.</p>';
+      } else {
+        $("detailMonths").innerHTML = rows.map((row) => {
+          const w = row.w;
+          const statusRow = monthStatus(w);
+          const active = row.key === state.bulanAktif;
+          const weeks = weekStates(w);
+          return `
+            <article class="month-card${active ? " month-card--active" : ""}">
+              <div class="month-card__top">
+                <div>
+                  <h3 class="month-card__name">${esc(monthTitle(row.key))}${active ? ' <span class="history-item__badge">Aktif</span>' : ""}</h3>
+                  <p class="month-card__meta">Sampah ${formatRp(w.masukSampah)} / ${formatRp(w.targetSampah)} · Perelek ${formatRp(w.masukPerelek)}</p>
+                </div>
+                <div class="month-card__side">
+                  <span class="chip ${statusRow.state === "paid" ? "chip--ok" : statusRow.state === "partial" ? "chip--saldo" : "chip--belum"}">${esc(statusRow.label)}</span>
+                  <button type="button" class="mini-btn" data-export-month="${esc(row.key)}" aria-label="Ekspor JPG ${esc(monthTitle(row.key))}">JPG</button>
+                </div>
+              </div>
+              <div class="month-card__weeks">
+                ${weeks.map((week) => `
+                  <div class="mweek mweek--${week.state}" title="Minggu ${week.week}: Sampah ${formatRp(week.sampah)} · Perelek ${formatRp(week.perelek)}">
+                    <span>M${week.week}</span>
+                    <strong>${week.state === "paid" ? "Lunas" : week.state === "partial" ? "Sebagian" : "Belum"}</strong>
+                  </div>`).join("")}
+              </div>
+            </article>`;
+        }).join("");
+      }
+
+      const adminActions = $("wargaDetailDialog").querySelector(".detail-admin");
+      if (adminActions) adminActions.hidden = !(isAdmin() && current);
+      if ($("btnDetailExportAll")) $("btnDetailExportAll").hidden = !rows.length;
+      $("detailMonths").querySelectorAll("[data-export-month]").forEach((btn) => {
+        btn.addEventListener("click", () => exportWargaHistory(id, btn.dataset.exportMonth));
+      });
+    }
+
+    function openWargaDetail(id) {
+      const base = findWargaById(id) || latestArchivedWarga(id);
+      if (!base) {
+        showToast("Data warga tidak ditemukan.", { tone: "error", duration: 5000 });
+        return;
+      }
+      if (!isAdmin() && String(fb.profile && fb.profile.wargaId) !== String(id)) {
+        showToast("Warga hanya dapat membuka riwayat rumah sendiri.", { tone: "error", duration: 6000 });
+        return;
+      }
+      renderWargaDetail(id);
+      if (!$("wargaDetailDialog").open) $("wargaDetailDialog").showModal();
+    }
+
+    function buildWargaHistorySvg(warga, rows) {
+      const cols = [190, 110, 120, 120, 130, 110, 250];
+      const pad = 48;
+      const rowH = 38;
+      const headH = 54;
+      const tableTop = 182;
+      const width = cols.reduce((sum, value) => sum + value, 0) + pad * 2;
+      const height = tableTop + headH + (rows.length + 1) * rowH + 96;
+      const xs = [];
+      let cursor = pad;
+      cols.forEach((value) => {
+        xs.push(cursor);
+        cursor += value;
+      });
+      const textY = (y, h) => y + h / 2 + 5;
+      const ordered = rows.slice().sort((a, b) => String(a.key).localeCompare(String(b.key)));
+      const period = ordered.length
+        ? (ordered.length === 1 ? monthTitle(ordered[0].key) : monthTitle(ordered[0].key) + " — " + monthTitle(ordered[ordered.length - 1].key))
+        : "—";
+      let body = "";
+
+      body += `<rect width="${width}" height="${height}" fill="#ffffff"/>`;
+      body += svgLabel(width / 2, 66, "RIWAYAT PEMBAYARAN WARGA", { size: 27, weight: 700, anchor: "middle" });
+      body += svgLabel(width / 2, 102, (warga.nama || "Tanpa nama") + " · " + (warga.nomor || "Tanpa nomor"), { size: 18, weight: 700, anchor: "middle" });
+      body += svgLabel(width / 2, 132, "PERIODE " + period.toUpperCase(), { size: 14, weight: 700, anchor: "middle" });
+
+      ["BULAN", "TARGET", "SAMPAH", "PERELEK", "TOTAL", "STATUS", "MINGGU 1—4"]
+        .forEach((label, col) => {
+          body += svgCell(xs[col], tableTop, cols[col], headH, "#E6F0ED");
+          body += svgLabel(xs[col] + cols[col] / 2, textY(tableTop, headH), label, { size: 12, weight: 700, anchor: "middle" });
+        });
+
+      let sumSampah = 0;
+      let sumPerelek = 0;
+      ordered.forEach((row, index) => {
+        const y = tableTop + headH + index * rowH;
+        const w = row.w;
+        const statusRow = monthStatus(w);
+        const sampah = num(w.masukSampah);
+        const perelek = num(w.masukPerelek);
+        sumSampah += sampah;
+        sumPerelek += perelek;
+        const weeks = weekStates(w).map((week) =>
+          "M" + week.week + ":" + (week.state === "paid" ? "Lunas" : week.state === "partial" ? "Sebagian" : "Belum")
+        ).join("  ");
+
+        for (let col = 0; col < 7; col += 1) body += svgCell(xs[col], y, cols[col], rowH, "#ffffff");
+        body += svgLabel(xs[0] + 12, textY(y, rowH), monthTitle(row.key), { size: 13, weight: 500 });
+        body += svgLabel(xs[1] + cols[1] - 10, textY(y, rowH), rupiah.format(num(w.targetSampah)), { size: 12, anchor: "end" });
+        body += svgLabel(xs[2] + cols[2] - 10, textY(y, rowH), rupiah.format(sampah), { size: 13, anchor: "end" });
+        body += svgLabel(xs[3] + cols[3] - 10, textY(y, rowH), rupiah.format(perelek), { size: 13, anchor: "end" });
+        body += svgLabel(xs[4] + cols[4] - 10, textY(y, rowH), rupiah.format(sampah + perelek), { size: 13, weight: 700, anchor: "end" });
+        body += svgLabel(xs[5] + cols[5] / 2, textY(y, rowH), statusRow.label, { size: 12, anchor: "middle" });
+        body += svgLabel(xs[6] + 10, textY(y, rowH), weeks, { size: 10, fill: "#4F6B70" });
+      });
+
+      const totalTop = tableTop + headH + ordered.length * rowH;
+      for (let col = 0; col < 7; col += 1) body += svgCell(xs[col], totalTop, cols[col], rowH, "#E6F0ED");
+      body += `<line x1="${pad}" y1="${totalTop}" x2="${width - pad}" y2="${totalTop}" stroke="#06525C" stroke-width="2"/>`;
+      body += svgLabel(xs[0] + 12, textY(totalTop, rowH), "TOTAL", { size: 13, weight: 700 });
+      body += svgLabel(xs[2] + cols[2] - 10, textY(totalTop, rowH), rupiah.format(sumSampah), { size: 13, weight: 700, anchor: "end" });
+      body += svgLabel(xs[3] + cols[3] - 10, textY(totalTop, rowH), rupiah.format(sumPerelek), { size: 13, weight: 700, anchor: "end" });
+      body += svgLabel(xs[4] + cols[4] - 10, textY(totalTop, rowH), rupiah.format(sumSampah + sumPerelek), { size: 14, weight: 700, anchor: "end" });
+
+      const footerY = totalTop + rowH + 32;
+      body += svgLabel(pad, footerY, "Satuan rupiah. Dibuat " + new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" }), { size: 11, fill: "#4F6B70" });
+      body += svgLabel(width - pad, footerY, "Kas RT · KP Mekarsari RT03/RW04", { size: 11, fill: "#4F6B70", anchor: "end" });
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${body}</svg>`;
+    }
+
+    async function exportWargaHistory(id, monthKey) {
+      const base = findWargaById(id) || latestArchivedWarga(id);
+      const rows = historyForWarga(id);
+      const selected = monthKey ? rows.filter((row) => row.key === monthKey) : rows;
+      if (!base || !selected.length) {
+        showToast("Belum ada riwayat untuk diekspor.", { tone: "error", duration: 6000 });
+        return;
+      }
+      try {
+        const suffix = monthKey ? monthLongName(monthKey) + "_" + monthKey.slice(0, 4) : "semua_bulan";
+        await svgToJpeg(
+          buildWargaHistorySvg(base, selected),
+          "Riwayat_" + (base.nama || "Warga").replace(/[^\w]+/g, "_") + "_" + suffix + ".jpg"
+        );
+        showToast("Riwayat " + (base.nama || "warga") + " diekspor sebagai JPG.", { duration: 7000 });
+      } catch (err) {
+        console.error(err);
+        showToast("Gagal membuat JPG riwayat warga.", { tone: "error", duration: 8000 });
+      }
+    }
+
+    function renderPayDialog(id) {
+      const w = findWargaById(id);
+      if (!w || !isAdmin()) {
+        if ($("payDialog").open) $("payDialog").close();
+        return;
+      }
+      state.payId = id;
+      $("payTitle").textContent = "Koreksi · " + (w.nama || "Warga");
+      $("payIntro").textContent = "Ubah rincian minggu " + monthTitle(state.bulanAktif)
+        + ". Total sampah dan perelek dihitung ulang otomatis.";
+      const weeks = [1, 2, 3, 4].map((week) => {
+        const item = (w.minggu || []).find((entry) => num(entry.minggu) === week) || { sampah: 0, perelek: 0 };
+        return { week, sampah: num(item.sampah), perelek: num(item.perelek) };
+      });
+      $("payWeeks").innerHTML = `
+        <div class="pay-head"><span>Minggu</span><span>Sampah</span><span>Perelek</span></div>
+        ${weeks.map((week) => `
+          <div class="pay-row">
+            <span class="pay-row__label">Minggu ${week.week}</span>
+            <label class="money" aria-label="Sampah minggu ${week.week}"><span>Rp</span><input id="payS${week.week}" type="text" inputmode="numeric" value="${week.sampah ? week.sampah : ""}" placeholder="0" /></label>
+            <label class="money" aria-label="Perelek minggu ${week.week}"><span>Rp</span><input id="payP${week.week}" type="text" inputmode="numeric" value="${week.perelek ? week.perelek : ""}" placeholder="0" /></label>
+          </div>`).join("")}`;
+      updatePayTotals();
+      $("payError").hidden = true;
+      $("payError").textContent = "";
+    }
+
+    function updatePayTotals() {
+      let sampah = 0;
+      let perelek = 0;
+      [1, 2, 3, 4].forEach((week) => {
+        sampah += parseMoney($("payS" + week) ? $("payS" + week).value : "");
+        perelek += parseMoney($("payP" + week) ? $("payP" + week).value : "");
+      });
+      $("payTotal").textContent = formatRp(sampah + perelek);
+      $("payNote").textContent = "Sampah " + formatRp(sampah) + " · Perelek " + formatRp(perelek);
+    }
+
+    function openPayDialog(id) {
+      if (!requireAdmin()) return;
+      if (!findWargaById(id)) {
+        showToast("Koreksi hanya untuk warga di bulan aktif.", { tone: "error", duration: 6000 });
+        return;
+      }
+      renderPayDialog(id);
+      if (!$("payDialog").open) $("payDialog").showModal();
+    }
+
+    function savePay(event) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+      const w = findWargaById(state.payId);
+      if (!w) {
+        showToast("Data warga tidak ditemukan.", { tone: "error", duration: 5000 });
+        return;
+      }
+      const before = "Sampah " + formatRp(w.masukSampah) + " / Perelek " + formatRp(w.masukPerelek);
+      const weeks = [1, 2, 3, 4].map((week) => ({
+        minggu: week,
+        sampah: parseMoney($("payS" + week).value),
+        perelek: parseMoney($("payP" + week).value)
+      }));
+      const totalSampah = weeks.reduce((sum, item) => sum + item.sampah, 0);
+      const totalPerelek = weeks.reduce((sum, item) => sum + item.perelek, 0);
+      const after = "Sampah " + formatRp(totalSampah) + " / Perelek " + formatRp(totalPerelek);
+      const previous = { minggu: w.minggu, masukSampah: w.masukSampah, masukPerelek: w.masukPerelek };
+
+      w.minggu = weeks;
+      w.masukSampah = totalSampah;
+      w.masukPerelek = totalPerelek;
+      state.payId = null;
+      if (!saveDb({ quiet: true })) {
+        w.minggu = previous.minggu;
+        w.masukSampah = previous.masukSampah;
+        w.masukPerelek = previous.masukPerelek;
+        state.payId = w.id;
+        $("payError").textContent = "Gagal menyimpan koreksi. Coba lagi.";
+        $("payError").hidden = false;
+        return;
+      }
+      logAudit("Koreksi setoran", (w.nama || "Warga") + " · " + monthTitle(state.bulanAktif), {
+        wargaId: String(w.id),
+        wargaNama: w.nama || "",
+        before,
+        after
+      });
+      $("payDialog").close();
+      recalculate();
+      render();
+      if ($("wargaDetailDialog").open) renderWargaDetail(w.id);
+      showToast("Koreksi setoran " + (w.nama || "warga") + " disimpan. " + after + ".", { duration: 8000 });
+    }
+
+    function openAuditDialog() {
+      if (!requireAdmin()) return;
+      renderAudit();
+      if (!$("auditDialog").open) $("auditDialog").showModal();
+    }
+
+    function openAccountDialog() {
+      applyRoleUI();
+      if (!$("accountDialog").open) $("accountDialog").showModal();
+    }
+
+    // Auth events
+    document.querySelectorAll(".auth__tab").forEach((btn) => {
+      btn.addEventListener("click", () => setAuthTab(btn.dataset.authTab));
+    });
+    $("btnShowRegister").addEventListener("click", () => showRegister(true));
+    $("btnBackLogin").addEventListener("click", () => showRegister(false));
+    $("formLoginWarga").addEventListener("submit", loginWarga);
+    $("formLoginAdmin").addEventListener("submit", loginAdmin);
+    $("formRegister").addEventListener("submit", registerWarga);
+    $("regNoRumah").addEventListener("input", () => {
+      const no = houseDigits($("regNoRumah").value);
+      $("regHint").textContent = no
+        ? "Password untuk rumah No. " + no + " adalah " + housePassword(no) + ". Nama harus sama dengan data RT."
+        : "Nama harus sama dengan data RT. Password memakai no rumah (6 digit).";
+    });
+
     // Events
     $("btnImport").addEventListener("click", () => $("fileExcel").click());
-    $("btnExport").addEventListener("click", exportReports);
+    $("btnExport").addEventListener("click", () => { if (requireAdmin()) exportReports(); });
+    $("btnAudit").addEventListener("click", openAuditDialog);
+    $("btnAccount").addEventListener("click", openAccountDialog);
+    $("btnAccountClose").addEventListener("click", () => $("accountDialog").close());
+    $("btnLogout").addEventListener("click", signOutNow);
+    $("accountDialog").addEventListener("click", (event) => {
+      if (event.target === $("accountDialog")) $("accountDialog").close();
+    });
+    $("btnAuditClose").addEventListener("click", () => $("auditDialog").close());
+    $("auditDialog").addEventListener("click", (event) => {
+      if (event.target === $("auditDialog")) $("auditDialog").close();
+    });
+    $("btnDetailClose").addEventListener("click", () => $("wargaDetailDialog").close());
+    $("wargaDetailDialog").addEventListener("click", (event) => {
+      if (event.target === $("wargaDetailDialog")) $("wargaDetailDialog").close();
+    });
+    $("btnDetailExportAll").addEventListener("click", () => {
+      if (state.detailId) exportWargaHistory(state.detailId);
+    });
+    $("btnDetailEdit").addEventListener("click", () => {
+      if (!requireAdmin() || !state.detailId) return;
+      openWargaDialog(state.detailId);
+    });
+    $("btnDetailCorrect").addEventListener("click", () => {
+      if (state.detailId) openPayDialog(state.detailId);
+    });
+    $("btnDetailDelete").addEventListener("click", () => {
+      if (!requireAdmin() || !state.detailId) return;
+      state.aktif = findWargaById(state.detailId);
+      if (state.aktif) hapusWarga();
+    });
+    $("btnOpenDetail").addEventListener("click", () => {
+      if (!state.aktif) return;
+      const id = state.aktif.id;
+      $("sheet").close();
+      openWargaDetail(id);
+    });
+    $("btnPayClose").addEventListener("click", () => { state.payId = null; $("payDialog").close(); });
+    $("payDialog").addEventListener("click", (event) => {
+      if (event.target === $("payDialog")) {
+        state.payId = null;
+        $("payDialog").close();
+      }
+    });
+    $("formPay").addEventListener("submit", savePay);
+    $("payWeeks").addEventListener("input", (event) => {
+      if (event.target.matches("input")) {
+        formatMoneyInput(event.target);
+        updatePayTotals();
+      }
+    });
+    $("payDialog").addEventListener("close", () => { state.payId = null; });
     $("btnHistory").addEventListener("click", openHistoryDialog);
     $("btnHistoryClose").addEventListener("click", () => $("historyDialog").close());
     $("btnExportHistoryMonth").addEventListener("click", exportHistoryMonth);
@@ -3316,11 +4860,15 @@
     $("historyDialog").addEventListener("click", (event) => {
       if (event.target === $("historyDialog")) $("historyDialog").close();
     });
-    $("btnTambahWarga").addEventListener("click", openWargaDialog);
+    $("btnTambahWarga").addEventListener("click", () => {
+      if (requireAdmin()) openWargaDialog();
+    });
     $("btnWargaClose").addEventListener("click", () => $("wargaDialog").close());
     $("wargaDialog").addEventListener("click", (event) => {
       if (event.target === $("wargaDialog")) $("wargaDialog").close();
     });
+    $("wargaDialog").addEventListener("close", () => { state.editingWargaId = null; });
+    $("wargaDetailDialog").addEventListener("close", () => { state.detailId = null; });
     $("formWarga").addEventListener("submit", saveWarga);
     $("inputNoRumah").addEventListener("input", updateNoRumahHint);
     window.addEventListener("storage", (event) => {
@@ -3422,7 +4970,7 @@
 
     $("formSetoran").addEventListener("submit", async (event) => {
       event.preventDefault();
-      if (!state.aktif || state.submitting) return;
+      if (!requireAdmin() || !state.aktif || state.submitting) return;
 
       const sampah = parseMoney($("inputSampah").value);
       const perelek = parseMoney($("inputPerelek").value);
@@ -3469,6 +5017,11 @@
         state.aktif = null;
 
         const saved = saveDb({ quiet: true });
+        logAudit("Setoran warga", formatRp(total) + " · " + (warga.nama || "Warga") + " · " + monthTitle(state.bulanAktif), {
+          wargaId: String(warga.id),
+          wargaNama: warga.nama || "",
+          after: "Minggu " + week + " · Sampah " + formatRp(sampah) + " · Perelek " + formatRp(perelek)
+        });
         $("sheet").close();
         recalculate();
         render();
@@ -3491,7 +5044,7 @@
     });
 
     $("btnUndo").addEventListener("click", async () => {
-      if (!state.lastTrxId) return;
+      if (!requireAdmin() || !state.lastTrxId) return;
 
       const btn = $("btnUndo");
       const label = btn.textContent;
@@ -3514,6 +5067,12 @@
         state.transaksi = state.transaksi.filter((item) => String(item.id) !== String(trx.id));
         state.lastTrxId = null;
         saveDb({ quiet: true });
+        logAudit("Batalkan setoran", (trx.nama || "Warga") + " · " + formatRp(trx.total), {
+          wargaId: String(trx.idWarga),
+          wargaNama: trx.nama || "",
+          before: "Sampah " + formatRp(trx.sampah) + " · Perelek " + formatRp(trx.perelek),
+          after: "Dibatalkan"
+        });
         hideToast();
         recalculate();
         render();
@@ -3527,7 +5086,14 @@
     });
 
     window.addEventListener("offline", () => {
-      showToast("Aplikasi tetap bisa dipakai offline. Data tersimpan di perangkat ini.", { duration: 6000 });
+      setSyncState("offline", "Offline · data tersimpan");
+      showToast("Anda offline. Input admin tetap tersimpan di perangkat dan otomatis dikirim saat online.", { duration: 7000 });
+    });
+
+    window.addEventListener("online", () => {
+      setSyncState("saving", "Menyambungkan…");
+      window.setTimeout(flushPending, 1200);
+      flushAuditQueue();
     });
 
     let resizeTimer = null;
@@ -3539,7 +5105,14 @@
     });
 
     $("todayDate").textContent = dateFmt.format(new Date());
-    bootData();
+    setAuthTab("warga");
+    initFirebase();
+
+    if ("serviceWorker" in navigator && location.protocol === "https:") {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("sw.js").catch((err) => console.warn("Service worker gagal:", err));
+      });
+    }
   </script>
 </body>
 </html>

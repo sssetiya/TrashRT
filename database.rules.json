@@ -1,0 +1,30 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "kasrt": {
+      "db": {
+        ".read": "auth != null",
+        ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')"
+      },
+      "registry": {
+        ".read": true,
+        ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')"
+      },
+      "users": {
+        "$uid": {
+          ".read": "auth != null && (auth.uid === $uid || auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1')",
+          ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || (auth.uid === $uid && !data.exists() && newData.child('role').val() === 'warga'))",
+          ".validate": "newData.hasChildren(['role'])"
+        }
+      },
+      "audit": {
+        ".read": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')",
+        "$entry": {
+          ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin') && !data.exists()",
+          ".validate": "newData.hasChildren(['at', 'uid', 'aksi', 'nama'])"
+        }
+      }
+    }
+  }
+}
