@@ -8,8 +8,9 @@ untuk sinkronisasi real-time, penyimpanan offline, profil warga, dan log aktivit
 Di Firebase Console proyek **trashrt**:
 
 1. **Authentication → Sign-in method → Email/Password → Enable**.
-2. Pastikan akun admin sudah ada: `admin@kasrt.local` (password `AdminRT0304`).
-   Login di aplikasi cukup memakai username **admin**.
+2. Pastikan akun admin sudah ada: `admin@kasrt.local` dengan password yang hanya
+   diketahui pengurus. Login di aplikasi cukup memakai username **admin**.
+   Password admin sengaja tidak ditulis di file mana pun dalam proyek ini.
 
 ## 2. Pasang aturan database
 
@@ -40,7 +41,7 @@ dan klik **Publish**. Aturan ini:
 
 ## 4. Login, pendaftaran, dan lupa password
 
-- **Admin**: tab Admin → username `admin` → password `AdminRT0304`.
+- **Admin**: tab Admin → username `admin` → password admin yang dipegang pengurus.
 - **Warga**: tab Warga → *Belum punya akun? Daftar rumah* → isi nama, blok (opsional),
   no rumah, dan password **6 angka pilihan sendiri**. Setelah daftar, rumah langsung
   masuk ke daftar warga dan warga langsung masuk.
