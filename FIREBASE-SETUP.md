@@ -17,35 +17,53 @@ Buka **Realtime Database → Rules**, lalu tempel isi `database.rules.json`
 dan klik **Publish**. Aturan ini:
 
 - Membaca data kas hanya untuk pengguna yang sudah login.
-- Menulis data kas hanya untuk admin (UID admin di-hardcode).
+- Mengizinkan warga yang sudah login menulis data kas. Ini diperlukan agar
+  pendaftaran mandiri bisa langsung menambahkan rumah ke daftar warga tanpa admin.
 - Mengizinkan pendaftaran warga membuat profilnya sendiri (sekali).
+- Membuka `kasrt/lookup` untuk publik supaya login bisa mencari email akun dari no rumah.
+- Mengizinkan siapa pun mengirim **permintaan lupa password** ke `kasrt/resetRequests`.
 - Membuat log aktivitas **append-only** (entri lama tidak bisa ditimpa/dihapus).
-- Membuka `kasrt/registry` untuk publik agar warga bisa mendaftar sebelum login.
 
 > Tanpa langkah ini database masih memakai mode uji (siapa pun bisa menulis).
+> Aturan yang lebih ketat (admin-only untuk `kasrt/db`) akan memblokir pendaftaran mandiri.
 
 ## 3. Struktur data
 
 | Path | Isi |
 | --- | --- |
 | `kasrt/db` | Data utama: warga, transaksi, riwayat, bulan aktif |
-| `kasrt/registry` | Daftar nama + no rumah untuk validasi pendaftaran |
-| `kasrt/users/{uid}` | Profil: `role`, `nama`, `no`, `wargaId` |
+| `kasrt/lookup/{no}` | Peta no rumah → `uid`, `email`, `nama`, `wargaId` untuk login |
+| `kasrt/users/{uid}` | Profil: `role`, `nama`, `no`, `blok`, `wargaId`, `email`, `pass` |
+| `kasrt/resetRequests` | Permintaan lupa password dari warga |
 | `kasrt/audit` | Log aktivitas admin (append-only) |
+| `kasrt/registry` | Data lama; tidak dipakai lagi untuk validasi pendaftaran |
 
-## 4. Login & pendaftaran
+## 4. Login, pendaftaran, dan lupa password
 
 - **Admin**: tab Admin → username `admin` → password `AdminRT0304`.
-- **Warga**: tab Warga → *Belum punya akun? Daftar rumah* → isi nama sesuai data RT,
-  no rumah, dan password. Password memakai **no rumah yang dipadkan jadi 6 digit**
-  (rumah 7 → `000007`). Nama harus sama dengan data RT; no rumah harus ada di registry.
+- **Warga**: tab Warga → *Belum punya akun? Daftar rumah* → isi nama, blok (opsional),
+  no rumah, dan password **6 angka pilihan sendiri**. Setelah daftar, rumah langsung
+  masuk ke daftar warga dan warga langsung masuk.
+- **Login warga**: no rumah + password 6 angka. Nama akun tidak harus sama dengan
+  nama di data RT (misalnya tidak perlu menulis "Bpk").
+- **Lupa password**: warga mengirim permintaan dari halaman login. Admin membuka
+  menu (tombol hamburger kanan atas) → **Akun warga** → **Reset** pada permintaan,
+  lalu menyimpan password sementara 6 angka. Warga masuk memakai password tersebut.
 
-Akun warga dibuat otomatis di Firebase Auth dengan email `warga<no>@kasrt.local`.
-Warga hanya bisa melihat dan mengekspor riwayat rumahnya sendiri.
+Akun warga dibuat di Firebase Auth dengan email acak `warga<no>-<token>@kasrt.local`
+dan dipetakan lewat `kasrt/lookup`. Admin dapat mengubah nama dan password warga
+dari menu **Akun warga**. Perubahan password memakai instance Firebase kedua:
+admin login sebentar sebagai warga memakai password tersimpan, mengganti password,
+lalu keluar lagi.
 
 ## 5. Catatan keamanan
 
 - Password admin **tidak** disimpan di file klien.
-- Warga yang sudah login secara teknis dapat membaca seluruh data kas (batasan RTDB),
-  tetapi antarmuka hanya menampilkan rumahnya sendiri dan menolak semua aksi tulis.
+- Password warga 6 angka disimpan di profil `kasrt/users/{uid}/pass` agar admin bisa
+  mereset tanpa email. Lindungi akses ke Firebase Console; siapa pun yang bisa membaca
+  `kasrt/users` dapat melihat password warga.
+- Warga yang sudah login secara teknis dapat membaca seluruh data kas dan menulis
+  `kasrt/db` (batasan RTDB untuk pendaftaran mandiri). Antarmuka hanya menampilkan
+  rumahnya sendiri dan menolak aksi admin.
 - Ganti password admin secara berkala lewat Firebase Authentication.
+- Cadangan data sebelum reset ada di `backup-kasrt-2026-12-11.json`.

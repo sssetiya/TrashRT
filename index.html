@@ -827,11 +827,79 @@
     .pay-head { display: grid; grid-template-columns: 62px minmax(0, 1fr) minmax(0, 1fr); gap: 7px; margin-bottom: 2px; }
     .pay-head span { font-size: 10px; color: var(--muted); }
 
+    /* Admin menu & account management */
+    .admin-menu { width: min(440px, calc(100% - 24px)); max-width: 440px; }
+    .admin-menu__list { display: grid; gap: 8px; margin-top: 16px; }
+    .menu-item {
+      display: flex; align-items: center; gap: 12px; width: 100%;
+      padding: 13px 14px; text-align: left;
+      background: var(--surface); color: var(--ink);
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      cursor: pointer; transition: background .18s, border-color .18s;
+    }
+    .menu-item:hover { background: var(--surface-2); border-color: var(--line-strong); }
+    .menu-item:active { transform: translateY(1px); }
+    .menu-item > span:last-child { min-width: 0; }
+    .menu-item strong { display: block; font-size: 15px; font-weight: 500; }
+    .menu-item small { display: block; margin-top: 2px; font-size: 12px; line-height: 1.4; color: var(--muted); }
+    .menu-item__icon {
+      width: 38px; height: 38px; flex: none;
+      display: grid; place-items: center;
+      border-radius: 11px; background: var(--accent-soft); color: var(--accent-press);
+    }
+    .menu-item__icon svg { width: 20px; height: 20px; }
+
+    .accounts-dialog { width: min(620px, calc(100% - 24px)); max-width: 620px; }
+    #accountSearch { margin-top: 14px; }
+    .account-list { display: grid; gap: 8px; margin-top: 12px; }
+    .account-row {
+      padding: 13px 14px;
+      border: 1px solid var(--line); border-radius: var(--r-md);
+      background: var(--surface);
+    }
+    .account-row__head { display: flex; align-items: center; gap: 10px; }
+    .account-row__avatar {
+      width: 38px; height: 38px; flex: none;
+      display: grid; place-items: center;
+      border-radius: 10px; background: var(--accent-soft); color: var(--accent-press);
+      font-size: 13px; font-weight: 500;
+    }
+    .account-row__name { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 500; }
+    .account-row__meta { margin: 2px 0 0; font-size: 12px; line-height: 1.4; color: var(--muted); overflow-wrap: anywhere; }
+    .account-row__pass {
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+      margin: 10px 0 0; padding-top: 10px;
+      border-top: 1px solid var(--line);
+      font-size: 13px; color: var(--muted);
+    }
+    .account-row__pass code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 13px; letter-spacing: .14em; color: var(--ink);
+    }
+    .account-row__actions { display: flex; gap: 8px; margin-top: 10px; }
+    .account-row__actions .btn { flex: 1; min-height: 40px; }
+    .reset-requests {
+      margin-top: 14px; padding: 12px;
+      border: 1px solid #ecd9b4; border-radius: var(--r-md);
+      background: var(--amber-bg);
+    }
+    .reset-requests__title { margin: 0 0 8px; font-size: 13px; font-weight: 500; color: var(--amber); }
+    .reset-requests__list { display: grid; gap: 8px; }
+    .reset-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      flex-wrap: wrap; font-size: 13px; line-height: 1.4;
+    }
+    .reset-row__actions { display: flex; gap: 6px; }
+    .empty-note { margin: 14px 0 0; font-size: 13px; line-height: 1.5; color: var(--muted); }
+    .auth__link--forgot { margin-top: 0; }
+
+
     @media (max-width: 560px) {
       .status-pill { width: 36px; padding: 0; justify-content: center; }
       .status-pill__text { display: none; }
       .account { width: 44px; padding: 0; justify-content: center; }
       .account__meta { display: none; }
+      #btnImport, #btnExport, #btnAudit { display: none !important; }
     }
     @media (max-width: 520px) {
       .brand__text { display: none; }
@@ -967,7 +1035,7 @@
       </div>
 
       <h1 id="authTitle" class="auth__title">Masuk ke Kas RT</h1>
-      <p class="auth__sub">Data tersinkron real-time. Petugas mengelola setoran; warga melihat riwayat rumahnya.</p>
+      <p class="auth__sub">Data tersinkron real-time. Warga mendaftar sendiri, lalu melihat dan mengekspor riwayat rumahnya.</p>
 
       <div class="auth__tabs" role="tablist" aria-label="Jenis akun">
         <button type="button" class="auth__tab" data-auth-tab="warga" role="tab" aria-selected="true">Warga</button>
@@ -980,11 +1048,12 @@
           <input id="loginNoRumah" class="text-input" type="text" inputmode="numeric" autocomplete="username" placeholder="Contoh: 7" />
         </div>
         <div class="field auth__field">
-          <div class="field__head"><label for="loginPassWarga">Password</label><span>No rumah</span></div>
-          <input id="loginPassWarga" class="text-input" type="password" autocomplete="current-password" placeholder="Password" />
-          <p class="field-hint">Password memakai <strong>no rumah</strong>, ditambah nol di depan sampai 6 digit. Rumah 7 → <code>000007</code>.</p>
+          <div class="field__head"><label for="loginPassWarga">Password</label><span>6 angka</span></div>
+          <input id="loginPassWarga" class="text-input" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password" placeholder="Password 6 angka" />
+          <p class="field-hint">Masukkan password 6 angka yang Anda buat saat mendaftar.</p>
         </div>
         <button type="submit" class="btn btn--primary btn--block">Masuk sebagai warga</button>
+        <button type="button" id="btnForgot" class="auth__link auth__link--forgot">Lupa password?</button>
         <button type="button" id="btnShowRegister" class="auth__link">Belum punya akun? Daftar rumah</button>
       </form>
 
@@ -1004,16 +1073,24 @@
       <form id="formRegister" class="auth__form" hidden novalidate>
         <div class="field auth__field">
           <div class="field__head"><label for="regNama">Nama warga</label><span>Wajib</span></div>
-          <input id="regNama" class="text-input" type="text" autocomplete="name" placeholder="Nama sesuai data RT" />
+          <input id="regNama" class="text-input" type="text" autocomplete="name" placeholder="Contoh: Bu Ani / Pak Budi" />
+        </div>
+        <div class="field auth__field">
+          <div class="field__head"><label for="regBlok">Blok</label><span>Opsional</span></div>
+          <input id="regBlok" class="text-input" type="text" autocomplete="off" placeholder="A / Non-Blok" />
         </div>
         <div class="field auth__field">
           <div class="field__head"><label for="regNoRumah">No rumah</label><span>Wajib</span></div>
           <input id="regNoRumah" class="text-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 7" />
         </div>
         <div class="field auth__field">
-          <div class="field__head"><label for="regPass">Password</label><span>No rumah</span></div>
-          <input id="regPass" class="text-input" type="password" autocomplete="new-password" placeholder="Ulangi no rumah" />
-          <p id="regHint" class="field-hint">Nama harus sama dengan data RT. Password memakai no rumah (6 digit).</p>
+          <div class="field__head"><label for="regPass">Password</label><span>6 angka</span></div>
+          <input id="regPass" class="text-input" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Buat password 6 angka" />
+        </div>
+        <div class="field auth__field">
+          <div class="field__head"><label for="regPass2">Ulangi password</label><span>6 angka</span></div>
+          <input id="regPass2" class="text-input" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Ulangi password" />
+          <p id="regHint" class="field-hint">Nama bebas. Password wajib 6 angka. Data rumah otomatis ditambahkan ke daftar warga.</p>
         </div>
         <button type="submit" class="btn btn--primary btn--block">Daftar dan masuk</button>
         <button type="button" id="btnBackLogin" class="auth__link">Sudah punya akun? Masuk</button>
@@ -1058,6 +1135,12 @@
             <circle cx="18" cy="19" r="2" />
           </svg>
           <span class="sync__label">Log</span>
+        </button>
+        <button type="button" id="btnAdminMenu" class="sync admin-only" aria-label="Menu admin" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+          <span class="sync__label">Menu</span>
         </button>
         <button type="button" id="btnAccount" class="account" aria-haspopup="dialog" aria-label="Akun dan keluar">
           <span id="accountAvatar" class="account__avatar" aria-hidden="true">?</span>
@@ -1180,7 +1263,7 @@
   <footer class="foot">
     <div class="foot__inner">
       <span>Kas RT · Tersinkron real-time lewat Firebase</span>
-      <span>Ekspor laporan bulanan dan riwayat · v3</span>
+      <span>Ekspor laporan bulanan dan riwayat · v4</span>
     </div>
   </footer>
 
@@ -1458,6 +1541,123 @@
     </div>
   </dialog>
 
+  <dialog id="forgotDialog" class="confirm" aria-labelledby="forgotTitle">
+    <form id="formForgot" class="confirm__panel" novalidate>
+      <h2 id="forgotTitle">Lupa password</h2>
+      <p>Masukkan no rumah. Admin RT akan mereset password akun Anda.</p>
+      <div class="field">
+        <div class="field__head"><label for="forgotNoRumah">No rumah</label><span>Wajib</span></div>
+        <input id="forgotNoRumah" class="text-input" type="text" inputmode="numeric" autocomplete="off" placeholder="Contoh: 7" />
+      </div>
+      <p id="forgotMsg" class="field-hint" role="status" hidden></p>
+      <div class="confirm__actions">
+        <button type="button" id="btnForgotClose" class="btn btn--secondary">Tutup</button>
+        <button type="submit" class="btn btn--primary">Kirim permintaan</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="adminMenuDialog" class="history-dialog admin-menu" aria-labelledby="adminMenuTitle">
+    <div class="history-dialog__panel">
+      <div class="sheet__head">
+        <div>
+          <span class="sheet__badge">Admin</span>
+          <h2 id="adminMenuTitle">Menu</h2>
+        </div>
+        <button type="button" id="btnAdminMenuClose" class="icon-btn" aria-label="Tutup menu admin">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17" />
+          </svg>
+        </button>
+      </div>
+      <div class="admin-menu__list">
+        <button type="button" id="btnManageAccounts" class="menu-item">
+          <span class="menu-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="9" cy="8" r="3.2" />
+              <path d="M3.5 19c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5" />
+              <path d="M16 5.5a3 3 0 0 1 0 5.4M17.5 14.4c1.8.6 3 2.2 3.4 4.6" />
+            </svg>
+          </span>
+          <span><strong>Akun warga</strong><small>Lihat, ubah nama, dan reset password</small></span>
+        </button>
+        <button type="button" id="btnMenuAudit" class="menu-item">
+          <span class="menu-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 4h14v16H5z" />
+              <path d="M8 8h8M8 12h8M8 16h5" />
+            </svg>
+          </span>
+          <span><strong>Log aktivitas</strong><small>Riwayat perubahan dan setoran</small></span>
+        </button>
+        <button type="button" id="btnMenuImport" class="menu-item">
+          <span class="menu-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 16V4M8 8l4-4 4 4" />
+              <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </span>
+          <span><strong>Impor Excel</strong><small>Muat data warga dan setoran</small></span>
+        </button>
+        <button type="button" id="btnMenuExport" class="menu-item">
+          <span class="menu-item__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v12M8 12l4 4 4-4" />
+              <path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
+            </svg>
+          </span>
+          <span><strong>Ekspor laporan JPG</strong><small>Laporan sampah dan perelek</small></span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="accountsDialog" class="history-dialog accounts-dialog" aria-labelledby="accountsTitle">
+    <div class="history-dialog__panel">
+      <div class="sheet__head">
+        <div>
+          <span class="sheet__badge">Pengelolaan</span>
+          <h2 id="accountsTitle">Akun warga</h2>
+        </div>
+        <button type="button" id="btnAccountsClose" class="icon-btn" aria-label="Tutup akun warga">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <path d="m7 7 10 10M17 7 7 17" />
+          </svg>
+        </button>
+      </div>
+      <p class="history-dialog__intro">Warga yang mendaftar otomatis muncul di sini. Anda dapat mengubah nama dan password mereka.</p>
+      <div id="resetRequests" class="reset-requests" hidden>
+        <h3 class="reset-requests__title">Permintaan lupa password</h3>
+        <div id="resetList" class="reset-requests__list"></div>
+      </div>
+      <label class="sr-only" for="accountSearch">Cari akun</label>
+      <input id="accountSearch" class="text-input" type="search" placeholder="Cari nama atau no rumah" autocomplete="off" />
+      <div id="accountList" class="account-list"></div>
+    </div>
+  </dialog>
+
+  <dialog id="accountEditDialog" class="confirm" aria-labelledby="accountEditTitle">
+    <form id="formAccountEdit" class="confirm__panel" novalidate>
+      <h2 id="accountEditTitle">Edit akun warga</h2>
+      <p id="accountEditMeta">—</p>
+      <input id="accountUid" type="hidden" />
+      <div class="field">
+        <div class="field__head"><label for="accountNama">Nama</label><span>Wajib</span></div>
+        <input id="accountNama" class="text-input" type="text" autocomplete="off" />
+      </div>
+      <div class="field">
+        <div class="field__head"><label for="accountPass">Password baru</label><span>6 angka</span></div>
+        <input id="accountPass" class="text-input" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password" placeholder="Kosongkan jika tidak diubah" />
+        <p class="field-hint">Password saat ini: <code id="accountOldPass">••••••</code> <button type="button" id="btnShowOldPass" class="link-btn">Lihat</button></p>
+      </div>
+      <p id="accountEditMsg" class="form-error" role="alert" hidden></p>
+      <div class="confirm__actions">
+        <button type="button" id="btnAccountEditClose" class="btn btn--secondary">Batal</button>
+        <button type="submit" class="btn btn--primary">Simpan</button>
+      </div>
+    </form>
+  </dialog>
+
   <div id="toastBox" class="toast" role="status" aria-live="polite" data-tone="success" hidden>
     <p id="toastText" class="toast__text"></p>
     <div class="toast__actions">
@@ -1525,7 +1725,10 @@
       editingWargaId: null,
       detailId: null,
       payId: null,
-      auditEntries: []
+      auditEntries: [],
+      accounts: [],
+      resetRequests: [],
+      accountEditUid: null
     };
 
     const fb = {
@@ -1537,18 +1740,25 @@
       role: "warga",
       ready: false,
       registering: false,
+      authNotice: "",
       connected: false,
       remoteReady: false,
       lastAppliedAt: 0,
       lastRemoteAt: 0,
       lastLocalIso: "",
       lastLocalAt: 0,
+      lastPushedSig: "",
+      lastAppliedSig: "",
       auditFlushing: false,
       dbRef: null,
       auditRef: null,
+      accountsRef: null,
+      resetRef: null,
       connectedRef: null,
       dbListener: null,
       auditListener: null,
+      accountsListener: null,
+      resetListener: null,
       connectedListener: null,
       detailUnsubs: []
     };
@@ -1663,7 +1873,7 @@
         : "Masuk sebagai warga" + (fb.profile && fb.profile.no ? " rumah No. " + fb.profile.no : "")
           + ". Anda dapat melihat status dan mengekspor riwayat rumah sendiri.";
       if (!admin) {
-        ["sheet", "wargaDialog", "payDialog", "auditDialog"].forEach((id) => {
+        ["sheet", "wargaDialog", "payDialog", "auditDialog", "adminMenuDialog", "accountsDialog", "accountEditDialog"].forEach((id) => {
           const el = $(id);
           if (el && el.open) el.close();
         });
@@ -1824,9 +2034,11 @@
     function stopSubscriptions() {
       if (fb.dbRef && fb.dbListener) fb.dbRef.off("value", fb.dbListener);
       if (fb.auditRef && fb.auditListener) fb.auditRef.off("value", fb.auditListener);
+      if (fb.resetRef && fb.resetListener) fb.resetRef.off("value", fb.resetListener);
       if (fb.connectedRef && fb.connectedListener) fb.connectedRef.off("value", fb.connectedListener);
       fb.dbListener = null;
       fb.auditListener = null;
+      fb.resetListener = null;
       fb.connectedListener = null;
       fb.remoteReady = false;
       fb.lastAppliedAt = 0;
@@ -1857,6 +2069,19 @@
         renderAudit();
       };
       fb.auditRef.on("value", fb.auditListener);
+    }
+
+    function subscribeResetRequests() {
+      if (!isAdmin()) return;
+      fb.resetRef = fb.db.ref(ROOT + "/resetRequests");
+      fb.resetListener = (snap) => {
+        const value = snap.val() || {};
+        state.resetRequests = Object.keys(value)
+          .map((id) => ({ id, ...(value[id] || {}) }))
+          .sort((a, b) => num(b.at || b.clientAt) - num(a.at || a.clientAt));
+        renderResetRequests();
+      };
+      fb.resetRef.on("value", fb.resetListener);
     }
 
     function bootstrapRemote() {
@@ -1983,6 +2208,7 @@
 
       subscribeConnection();
       subscribeAudit();
+      subscribeResetRequests();
       await Promise.race([
         subscribeDb(),
         new Promise((resolve) => setTimeout(resolve, 6000))
@@ -1998,8 +2224,16 @@
         fb.user = null;
         fb.profile = null;
         fb.role = "warga";
+        document.querySelectorAll("dialog[open]").forEach((dialog) => {
+          try { dialog.close(); } catch (err) { console.error(err); }
+        });
+        applyRoleUI();
         lockApp();
         setAuthTab("warga");
+        if (fb.authNotice) {
+          showAuthError(fb.authNotice);
+          fb.authNotice = "";
+        }
         return;
       }
       if (fb.ready && fb.user && fb.user.uid === user.uid) return;
@@ -2041,14 +2275,15 @@
       const code = err && err.code ? err.code : "";
       const messages = {
         "auth/invalid-credential": "No rumah atau password salah.",
-        "auth/wrong-password": "Password salah.",
-        "auth/user-not-found": "Akun belum terdaftar. Silakan daftar dulu.",
+        "auth/wrong-password": "Password salah. Gunakan 6 angka yang Anda buat saat daftar.",
+        "auth/user-not-found": "Akun rumah ini belum terdaftar. Silakan daftar dulu.",
         "auth/invalid-email": "Format akun tidak valid.",
-        "auth/email-already-in-use": "Akun untuk rumah ini sudah terdaftar. Masuk dengan password no rumah.",
-        "auth/weak-password": "Password terlalu lemah. Gunakan no rumah (minimal 6 digit).",
+        "auth/email-already-in-use": "Akun rumah ini sudah terdaftar. Masuk dengan password Anda atau gunakan Lupa password.",
+        "auth/weak-password": "Password harus 6 angka.",
         "auth/too-many-requests": "Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.",
         "auth/network-request-failed": "Tidak ada koneksi. Sambungkan internet lalu coba lagi.",
-        "auth/operation-not-allowed": "Login email/password belum diaktifkan di Firebase."
+        "auth/operation-not-allowed": "Login email/password belum diaktifkan di Firebase.",
+        "auth/requires-recent-login": "Sesi terlalu lama. Tutup lalu buka ulang halaman, kemudian coba lagi."
       };
       return messages[code] || (err && err.message) || "Terjadi kesalahan. Coba lagi.";
     }
@@ -2086,25 +2321,119 @@
       }
     }
 
+    function randomSixDigits() {
+      if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+        const buf = new Uint32Array(1);
+        window.crypto.getRandomValues(buf);
+        return String(buf[0] % 1000000).padStart(6, "0");
+      }
+      return String(Math.floor(Math.random() * 1000000)).padStart(6, "0");
+    }
+
+    function randomToken(size = 8) {
+      if (window.crypto && typeof window.crypto.getRandomValues === "function") {
+        const bytes = new Uint8Array(Math.ceil(size / 2));
+        window.crypto.getRandomValues(bytes);
+        return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("").slice(0, size);
+      }
+      return Math.random().toString(36).slice(2, 2 + size).padEnd(size, "0");
+    }
+
+    function newWargaEmail(no) {
+      return "warga" + no + "-" + randomToken(8) + "@kasrt.local";
+    }
+
+    function newWargaId() {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") {
+        return "w-" + window.crypto.randomUUID();
+      }
+      return "w-" + Date.now().toString(36) + "-" + randomToken(6);
+    }
+
+    function makeResident({ uid, nama, no, blok }) {
+      return {
+        id: newWargaId(),
+        uid: uid || "",
+        nama,
+        blok: blok || "Non-Blok",
+        no: Number(no),
+        targetSampah: 15000,
+        targetPerelek: 10000,
+        masukSampah: 0,
+        masukPerelek: 0,
+        minggu: [1, 2, 3, 4].map((minggu) => ({ minggu, sampah: 0, perelek: 0 })),
+        noWa: "",
+        dibuatOtomatis: true
+      };
+    }
+
+    async function addResidentRemote(resident) {
+      let merged = resident;
+      const result = await fb.db.ref(ROOT + "/db").transaction((current) => {
+        const now = new Date().toISOString();
+        if (!current || typeof current !== "object") {
+          merged = resident;
+          return {
+            version: 2,
+            savedAt: now,
+            bulanAktif: currentMonthKey(),
+            warga: [resident],
+            transaksi: [],
+            riwayat: []
+          };
+        }
+        const list = Array.isArray(current.warga) ? current.warga.slice() : [];
+        const index = list.findIndex((w) => w && (
+          (resident.uid && w.uid === resident.uid)
+          || String(w.id) === String(resident.id)
+          || String(w.no) === String(resident.no)
+        ));
+        if (index >= 0) {
+          list[index] = { ...list[index], uid: resident.uid, nama: list[index].nama || resident.nama };
+          merged = list[index];
+        } else {
+          list.push(resident);
+          merged = resident;
+        }
+        return { ...current, version: current.version || 2, savedAt: now, warga: list };
+      });
+      if (!result || !result.committed) throw new Error("Data warga gagal disimpan ke server.");
+      return { db: result.snapshot.val(), resident: merged };
+    }
+
     async function loginWarga(event) {
       event.preventDefault();
       clearAuthError();
       const no = houseDigits($("loginNoRumah").value);
-      const password = $("loginPassWarga").value;
+      const password = $("loginPassWarga").value.trim();
       if (!no) {
         showAuthError("Isi no rumah.");
         return;
       }
-      if (!password) {
-        showAuthError("Isi password. Password memakai no rumah.");
+      if (!/^\d{6}$/.test(password)) {
+        showAuthError("Password harus 6 angka.");
         return;
       }
       const btn = event.target.querySelector('button[type="submit"]');
       setButtonBusy(btn, true, "Masuk…");
       try {
-        await fb.auth.signInWithEmailAndPassword(wargaEmail(no), password);
+        let email = "";
+        let lookupFailed = false;
+        try {
+          const snap = await fb.db.ref(ROOT + "/lookup/" + no).get();
+          const row = snap.val();
+          if (row && row.email) email = row.email;
+        } catch (err) {
+          console.error(err);
+          lookupFailed = true;
+        }
+        if (lookupFailed) {
+          throw new Error("Tidak dapat memeriksa akun rumah. Sambungkan internet lalu coba lagi.");
+        }
+        if (!email) email = wargaEmail(no);
+        await fb.auth.signInWithEmailAndPassword(email, password);
       } catch (err) {
-        showAuthError(authErrorMessage(err));
+        showAuthError(err && err.code ? authErrorMessage(err) : (err.message || authErrorMessage(err)));
       } finally {
         setButtonBusy(btn, false);
       }
@@ -2114,78 +2443,140 @@
       event.preventDefault();
       clearAuthError();
       const nama = $("regNama").value.trim();
+      const blok = $("regBlok").value.trim();
       const no = houseDigits($("regNoRumah").value);
-      const password = $("regPass").value;
-      if (!nama || !no) {
-        showAuthError("Isi nama dan no rumah.");
+      const password = $("regPass").value.trim();
+      const password2 = $("regPass2").value.trim();
+
+      if (!nama) {
+        showAuthError("Isi nama warga.");
         return;
       }
-      if (password !== housePassword(no)) {
-        showAuthError("Password harus sama dengan no rumah, ditambah nol di depan sampai 6 digit. Rumah " + no + " → " + housePassword(no) + ".");
+      if (!no) {
+        showAuthError("Isi no rumah.");
+        return;
+      }
+      if (no.length > 3 || Number(no) < 1) {
+        showAuthError("No rumah harus angka 1–999.");
+        return;
+      }
+      if (!/^\d{6}$/.test(password)) {
+        showAuthError("Password harus tepat 6 angka.");
+        return;
+      }
+      if (password !== password2) {
+        showAuthError("Ulangi password belum sama.");
         return;
       }
 
       const btn = event.target.querySelector('button[type="submit"]');
       setButtonBusy(btn, true, "Mendaftar…");
       fb.registering = true;
+      let user = null;
+      let savedResident = null;
       try {
-        let registry = null;
+        let existing = null;
         try {
-          const snap = await fb.db.ref(ROOT + "/registry/" + no).get();
-          registry = snap.val();
+          const snap = await fb.db.ref(ROOT + "/lookup/" + no).get();
+          existing = snap.val();
         } catch (err) {
           console.error(err);
         }
-        if (!registry) throw new Error("No rumah " + no + " belum terdaftar di data RT. Hubungi admin.");
-        if (normalizeName(registry.nama) !== normalizeName(nama)) {
-          throw new Error("Nama tidak cocok dengan rumah No. " + no + " (" + registry.nama + "). Isi nama sesuai data RT.");
+        if (existing && existing.uid) {
+          throw new Error("Rumah No. " + no + " sudah punya akun. Masuk dengan password Anda atau gunakan Lupa password.");
         }
 
-        let cred = null;
-        try {
-          cred = await fb.auth.createUserWithEmailAndPassword(wargaEmail(no), password);
-        } catch (err) {
-          if (err && err.code === "auth/email-already-in-use") {
-            cred = await fb.auth.signInWithEmailAndPassword(wargaEmail(no), password);
-          } else {
-            throw err;
-          }
-        }
-
-        const user = cred && cred.user;
+        const email = newWargaEmail(no);
+        const cred = await fb.auth.createUserWithEmailAndPassword(email, password);
+        user = cred && cred.user;
         if (!user) throw new Error("Akun gagal dibuat.");
         fb.user = user;
+
+        const resident = makeResident({ uid: user.uid, nama, no, blok });
+        const added = await addResidentRemote(resident);
+        savedResident = added.resident;
         const profile = {
           role: "warga",
-          nama: registry.nama,
+          nama,
           no: Number(no),
-          wargaId: String(registry.wargaId),
-          email: wargaEmail(no)
+          blok: savedResident.blok || "Non-Blok",
+          wargaId: String(savedResident.id),
+          email,
+          pass: password,
+          createdAt: Date.now()
         };
         try {
           await fb.db.ref(ROOT + "/users/" + user.uid).set(profile);
+          await fb.db.ref(ROOT + "/lookup/" + no).set({
+            uid: user.uid,
+            email,
+            nama,
+            blok: profile.blok,
+            wargaId: profile.wargaId
+          });
         } catch (err) {
           console.error(err);
           throw new Error("Akun dibuat, tetapi profil warga gagal disimpan. Hubungi admin RT.");
         }
+
         fb.registering = false;
         fb.profile = profile;
         fb.role = "warga";
+        try { localStorage.setItem(PROFILE_KEY, JSON.stringify({ uid: user.uid, profile })); } catch (err) { console.error(err); }
+        if (added.db && Array.isArray(added.db.warga)) {
+          applyDb(added.db, { external: true });
+        }
+        saveDb({ quiet: true, remote: false });
         await startRealtime();
-        showToast("Selamat datang, " + registry.nama + ". Akun rumah No. " + no + " aktif.", { duration: 7000 });
+        showToast("Selamat datang, " + nama + ". Rumah No. " + no + " aktif.", { duration: 7000 });
       } catch (err) {
         fb.registering = false;
-        console.error(err);
-        showAuthError(authErrorMessage(err));
-        if (fb.user) {
-          try { await fb.auth.signOut(); } catch (signErr) { console.error(signErr); }
+        if (err && err.code) console.error(err);
+        const message = err && err.code ? authErrorMessage(err) : (err.message || authErrorMessage(err));
+        if (savedResident) {
+          try {
+            await fb.db.ref(ROOT + "/db/warga").transaction((list) => {
+              if (!Array.isArray(list)) return list;
+              return list.filter((item) => !(item && String(item.id) === String(savedResident.id)));
+            });
+          } catch (cleanupErr) {
+            console.error(cleanupErr);
+          }
         }
+        if (user) {
+          try {
+            const lookupSnap = await fb.db.ref(ROOT + "/lookup/" + no).get();
+            const lookup = lookupSnap.val();
+            if (lookup && lookup.uid === user.uid) await fb.db.ref(ROOT + "/lookup/" + no).remove();
+          } catch (cleanupErr) {
+            console.error(cleanupErr);
+          }
+          try {
+            if (fb.auth.currentUser) await fb.auth.currentUser.delete();
+            else await fb.auth.signOut();
+          } catch (cleanupErr) {
+            console.error(cleanupErr);
+            try { await fb.auth.signOut(); } catch (signErr) { console.error(signErr); }
+          }
+          try {
+            await fb.db.ref(ROOT + "/users/" + user.uid).remove();
+          } catch (cleanupErr) {
+            console.error(cleanupErr);
+          }
+        }
+        fb.user = null;
+        fb.profile = null;
+        fb.role = "warga";
+        fb.authNotice = message;
+        lockApp();
+        showAuthError(message);
       } finally {
         setButtonBusy(btn, false);
       }
     }
 
     async function signOutNow() {
+      fb.authNotice = "";
       try {
         await fb.auth.signOut();
       } catch (err) {
@@ -2197,6 +2588,7 @@
       $("loginPassWarga").value = "";
       $("loginAdminPass").value = "";
       $("regPass").value = "";
+      $("regPass2").value = "";
     }
 
     function esc(value) {
@@ -2607,12 +2999,13 @@
     }
 
     function applyDb(db, { external = false, echo = false } = {}) {
-      if (!db || !Array.isArray(db.warga)) {
+      if (!db || typeof db !== "object") {
         throw new Error("Struktur data tidak dikenali.");
       }
+      const rawWarga = Array.isArray(db.warga) ? db.warga : [];
 
       const previousHistory = state.riwayat;
-      state.warga = sortWargaList(db.warga.map(normalizeWarga).filter((w) => w && w.nama));
+      state.warga = sortWargaList(rawWarga.map(normalizeWarga).filter((w) => w && w.nama));
       state.transaksi = Array.isArray(db.transaksi) ? db.transaksi.filter(Boolean) : [];
       state.riwayat = Array.isArray(db.riwayat) ? db.riwayat.map(normalizeHistoryEntry).filter(Boolean) : [];
       if (!state.riwayat.length && previousHistory.length) {
@@ -3392,6 +3785,12 @@
       return new Promise((resolve) => setTimeout(resolve, ms));
     }
 
+    function isMobileBrowser() {
+      const ua = navigator.userAgent || "";
+      return /Android|iPhone|iPad|iPod|Mobile|Opera Mini/i.test(ua)
+        || (navigator.maxTouchPoints > 1 && window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+    }
+
     function downloadBlob(blob, filename) {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
@@ -3402,6 +3801,79 @@
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function openBlobInTab(blob) {
+      const url = URL.createObjectURL(blob);
+      const win = window.open(url, "_blank");
+      if (!win) {
+        URL.revokeObjectURL(url);
+        return false;
+      }
+      setTimeout(() => URL.revokeObjectURL(url), 120000);
+      return true;
+    }
+
+    function showImageFallback(blob, filename) {
+      const previous = document.getElementById("exportPreview");
+      if (previous) previous.remove();
+      const url = URL.createObjectURL(blob);
+      const wrap = document.createElement("div");
+      wrap.id = "exportPreview";
+      wrap.setAttribute("role", "dialog");
+      wrap.setAttribute("aria-modal", "true");
+      wrap.style.cssText = "position:fixed;inset:0;z-index:80;background:rgba(3,31,35,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;";
+      const tip = document.createElement("p");
+      tip.textContent = "Tekan lama gambar lalu pilih Simpan ke Foto.";
+      tip.style.cssText = "margin:0;color:#f7fffd;font:500 14px/1.4 system-ui,sans-serif;text-align:center;";
+      const img = document.createElement("img");
+      img.src = url;
+      img.alt = filename;
+      img.style.cssText = "max-width:100%;max-height:76vh;border-radius:10px;background:#fff;";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = "Tutup";
+      btn.style.cssText = "min-height:44px;padding:0 22px;border:0;border-radius:10px;background:#f7fffd;color:#043b42;font:500 14px system-ui,sans-serif;";
+      btn.addEventListener("click", () => {
+        URL.revokeObjectURL(url);
+        wrap.remove();
+      });
+      wrap.append(tip, img, btn);
+      document.body.appendChild(wrap);
+    }
+
+    function deliverImage(blob, filename) {
+      return new Promise((resolve) => {
+        const mobile = isMobileBrowser();
+        let file = null;
+        if (mobile) {
+          try { file = new File([blob], filename, { type: blob.type || "image/jpeg" }); } catch (err) { file = null; }
+        }
+        if (mobile && file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+          navigator.share({ files: [file], title: filename }).then(() => resolve("share")).catch((err) => {
+            console.error(err);
+            if (err && err.name === "AbortError") {
+              resolve("cancel");
+              return;
+            }
+            if (openBlobInTab(blob)) {
+              resolve("open");
+            } else {
+              showImageFallback(blob, filename);
+              resolve("preview");
+            }
+          });
+          return;
+        }
+        if (mobile) {
+          if (openBlobInTab(blob)) { resolve("open"); return; }
+          showImageFallback(blob, filename);
+          resolve("preview");
+          return;
+        }
+        downloadBlob(blob, filename);
+        resolve("download");
+      });
     }
 
     function svgToJpeg(svg, filename, scale = 2) {
@@ -3434,8 +3906,7 @@
                 reject(new Error("JPG gagal dibuat."));
                 return;
               }
-              downloadBlob(jpg, filename);
-              resolve();
+              deliverImage(jpg, filename).then(resolve).catch(reject);
             }, "image/jpeg", 0.92);
           } catch (err) {
             URL.revokeObjectURL(url);
@@ -4677,14 +5148,20 @@
       }
       try {
         const suffix = monthKey ? monthLongName(monthKey) + "_" + monthKey.slice(0, 4) : "semua_bulan";
-        await svgToJpeg(
+        const mode = await svgToJpeg(
           buildWargaHistorySvg(base, selected),
           "Riwayat_" + (base.nama || "Warga").replace(/[^\w]+/g, "_") + "_" + suffix + ".jpg"
         );
-        showToast("Riwayat " + (base.nama || "warga") + " diekspor sebagai JPG.", { duration: 7000 });
+        if (mode === "preview") {
+          showToast("Gambar riwayat " + (base.nama || "warga") + " ditampilkan. Tekan lama gambar lalu pilih Simpan ke Foto.", { duration: 10000 });
+        } else if (mode === "open") {
+          showToast("Riwayat " + (base.nama || "warga") + " terbuka di tab baru. Tekan lama gambar lalu pilih Simpan.", { duration: 9000 });
+        } else if (mode !== "cancel") {
+          showToast("Riwayat " + (base.nama || "warga") + " siap disimpan sebagai JPG.", { duration: 7000 });
+        }
       } catch (err) {
         console.error(err);
-        showToast("Gagal membuat JPG riwayat warga.", { tone: "error", duration: 8000 });
+        showToast("Gagal membuat JPG riwayat warga. Coba lagi.", { tone: "error", duration: 8000 });
       }
     }
 
@@ -4787,6 +5264,268 @@
       if (!$("auditDialog").open) $("auditDialog").showModal();
     }
 
+    function accountHouseLabel(account) {
+      const no = account && account.no != null && account.no !== "" ? String(account.no) : "";
+      const blok = String((account && account.blok) || "").trim();
+      const house = no ? "No. " + no : "Tanpa no rumah";
+      if (!blok || /^non[\s-]?blok$/i.test(blok)) return house;
+      return (blok === "Unit Usaha" ? "Unit Usaha" : "Blok " + blok) + " · " + house;
+    }
+
+    async function loadAccountsData() {
+      if (!isAdmin() || !fb.db) throw new Error("Hanya admin yang dapat memuat akun.");
+      const [usersSnap, reqSnap] = await Promise.all([
+        fb.db.ref(ROOT + "/users").get(),
+        fb.db.ref(ROOT + "/resetRequests").get()
+      ]);
+      const users = usersSnap.val() || {};
+      state.accounts = Object.keys(users)
+        .map((uid) => ({ uid, ...(users[uid] || {}) }))
+        .filter((account) => account.role === "warga")
+        .sort((a, b) => {
+          const noA = num(a.no);
+          const noB = num(b.no);
+          if (noA !== noB) return noA - noB;
+          return String(a.nama || "").localeCompare(String(b.nama || ""), "id");
+        });
+      const requests = reqSnap.val() || {};
+      state.resetRequests = Object.keys(requests)
+        .map((id) => ({ id, ...(requests[id] || {}) }))
+        .sort((a, b) => num(b.at || b.clientAt) - num(a.at || a.clientAt));
+    }
+
+    function renderResetRequests() {
+      const box = $("resetRequests");
+      const list = $("resetList");
+      if (!box || !list) return;
+      const requests = state.resetRequests || [];
+      box.hidden = !requests.length;
+      if (!requests.length) {
+        list.innerHTML = "";
+        return;
+      }
+      const fmt = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" });
+      list.innerHTML = requests.map((request) => {
+        const at = num(request.at || request.clientAt);
+        const account = (state.accounts || []).find((item) => String(item.no) === String(request.no));
+        const when = at ? fmt.format(new Date(at)) : "baru saja";
+        return `
+          <div class="reset-row">
+            <span><strong>Rumah No. ${esc(request.no ?? "—")}</strong><br>${esc(account ? (account.nama || "Tanpa nama") : "Akun belum terdaftar")} · ${esc(when)}</span>
+            <span class="reset-row__actions">
+              ${account
+                ? `<button type="button" class="btn btn--secondary btn--sm" data-reset-no="${esc(request.no)}">Reset</button>`
+                : `<button type="button" class="btn btn--secondary btn--sm" disabled>Belum ada akun</button>`}
+            </span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderAccounts() {
+      const list = $("accountList");
+      if (!list) return;
+      const query = ($("accountSearch") ? $("accountSearch").value : "").trim().toLowerCase();
+      const accounts = (state.accounts || []).filter((account) => {
+        if (!query) return true;
+        return `${account.nama || ""} ${account.no ?? ""} ${account.blok || ""} ${account.email || ""}`
+          .toLowerCase().includes(query);
+      });
+      if (!accounts.length) {
+        list.innerHTML = '<p class="empty-note">Belum ada akun warga. Akun muncul otomatis setelah warga mendaftar.</p>';
+        return;
+      }
+      const fmt = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium" });
+      list.innerHTML = accounts.map((account) => `
+        <article class="account-row" data-uid="${esc(account.uid)}">
+          <div class="account-row__head">
+            <span class="account-row__avatar" aria-hidden="true">${esc(initials(account.nama))}</span>
+            <div>
+              <p class="account-row__name">${esc(account.nama || "Tanpa nama")}</p>
+              <p class="account-row__meta">${esc(accountHouseLabel(account))} · ${esc(account.email || "tanpa email")}${account.createdAt ? " · daftar " + esc(fmt.format(new Date(num(account.createdAt)))) : ""}</p>
+            </div>
+          </div>
+          <p class="account-row__pass">Password: <code data-pass>••••••</code>
+            <button type="button" class="link-btn" data-toggle-pass="${esc(account.uid)}">Lihat</button>
+          </p>
+          <div class="account-row__actions">
+            <button type="button" class="btn btn--secondary btn--sm" data-edit-uid="${esc(account.uid)}">Edit nama / password</button>
+          </div>
+        </article>`).join("");
+    }
+
+    async function openAccountsDialog() {
+      if (!requireAdmin()) return;
+      state.accounts = [];
+      state.resetRequests = [];
+      if (!$("accountsDialog").open) $("accountsDialog").showModal();
+      if ($("accountSearch")) $("accountSearch").value = "";
+      $("accountList").innerHTML = '<p class="empty-note">Memuat akun warga…</p>';
+      try {
+        await loadAccountsData();
+        renderResetRequests();
+        renderAccounts();
+      } catch (err) {
+        console.error(err);
+        $("accountList").innerHTML = '<p class="empty-note">Gagal memuat akun. Periksa koneksi lalu coba lagi.</p>';
+        showToast("Gagal memuat akun warga.", { tone: "error", duration: 7000 });
+      }
+    }
+
+    function openAccountEdit(uid, suggestedPass = "") {
+      if (!requireAdmin()) return;
+      const account = (state.accounts || []).find((item) => String(item.uid) === String(uid));
+      if (!account) {
+        showToast("Akun tidak ditemukan. Muat ulang daftar akun.", { tone: "error", duration: 6000 });
+        return;
+      }
+      state.accountEditUid = uid;
+      $("accountUid").value = uid;
+      $("accountEditMeta").textContent = accountHouseLabel(account) + " · " + (account.email || "tanpa email");
+      $("accountNama").value = account.nama || "";
+      $("accountPass").value = suggestedPass || "";
+      const oldPass = account.pass || "";
+      $("accountOldPass").textContent = oldPass ? "••••••" : "tidak tersimpan";
+      $("accountOldPass").dataset.value = oldPass;
+      $("accountOldPass").dataset.masked = "1";
+      $("btnShowOldPass").textContent = "Lihat";
+      $("accountEditMsg").hidden = true;
+      $("accountEditMsg").textContent = "";
+      if (!$("accountEditDialog").open) $("accountEditDialog").showModal();
+      setTimeout(() => $("accountNama").focus(), 40);
+    }
+
+    async function changeWargaPassword(email, oldPass, newPass) {
+      if (!email || !oldPass) {
+        throw new Error("Password lama akun tidak tersimpan, jadi password tidak bisa direset dari sini.");
+      }
+      const helperName = "kasrt-password-helper";
+      let helper = (firebase.apps || []).find((app) => app.name === helperName);
+      if (!helper) helper = firebase.initializeApp(firebaseConfig, helperName);
+      const helperAuth = helper.auth();
+      try {
+        await helperAuth.signInWithEmailAndPassword(email, oldPass);
+        if (!helperAuth.currentUser) throw new Error("Gagal masuk ke akun warga.");
+        await helperAuth.currentUser.updatePassword(newPass);
+      } catch (err) {
+        console.error(err);
+        if (err && err.code === "auth/wrong-password") {
+          throw new Error("Password tersimpan tidak cocok. Minta warga mendaftar ulang atau hubungi pengurus Firebase.");
+        }
+        throw new Error(err && err.code ? authErrorMessage(err) : (err.message || "Gagal mengubah password."));
+      } finally {
+        try { await helperAuth.signOut(); } catch (err) { console.error(err); }
+      }
+    }
+
+    async function clearResetRequestsForNo(no) {
+      const matches = (state.resetRequests || []).filter((request) => String(request.no) === String(no));
+      await Promise.all(matches.map((request) =>
+        fb.db.ref(ROOT + "/resetRequests/" + request.id).remove().catch((err) => console.error(err))
+      ));
+    }
+
+    async function saveAccountEdit(event) {
+      event.preventDefault();
+      if (!requireAdmin()) return;
+      const uid = state.accountEditUid || $("accountUid").value;
+      const account = (state.accounts || []).find((item) => String(item.uid) === String(uid));
+      if (!account) {
+        showToast("Akun tidak ditemukan. Muat ulang daftar akun.", { tone: "error", duration: 6000 });
+        return;
+      }
+      const nama = $("accountNama").value.trim();
+      const newPass = $("accountPass").value.trim();
+      const msg = $("accountEditMsg");
+      const fail = (text) => {
+        msg.textContent = text;
+        msg.hidden = false;
+      };
+      if (!nama) {
+        fail("Nama tidak boleh kosong.");
+        return;
+      }
+      if (newPass && !/^\d{6}$/.test(newPass)) {
+        fail("Password baru harus tepat 6 angka.");
+        return;
+      }
+
+      const btn = event.target.querySelector('button[type="submit"]');
+      setButtonBusy(btn, true, "Menyimpan…");
+      msg.hidden = true;
+      try {
+        const passChanged = Boolean(newPass && newPass !== account.pass);
+        if (passChanged) await changeWargaPassword(account.email, account.pass, newPass);
+        const patch = { nama };
+        if (passChanged) patch.pass = newPass;
+        await fb.db.ref(ROOT + "/users/" + uid).update(patch);
+        if (account.no != null && account.no !== "") {
+          try {
+            await fb.db.ref(ROOT + "/lookup/" + account.no).update({ nama });
+          } catch (err) {
+            console.error(err);
+          }
+        }
+        const resident = state.warga.find((item) => String(item.id) === String(account.wargaId));
+        if (resident) {
+          const before = resident.nama;
+          resident.nama = nama;
+          saveDb({ quiet: true });
+          logAudit("Ubah akun warga", (nama || "Warga") + " · rumah " + accountHouseLabel(account), {
+            wargaId: String(resident.id),
+            wargaNama: nama,
+            before,
+            after: nama
+          });
+        } else {
+          logAudit("Ubah akun warga", (nama || "Warga") + " · rumah " + accountHouseLabel(account));
+        }
+        if (passChanged && account.no != null && account.no !== "") {
+          await clearResetRequestsForNo(account.no);
+        }
+        await loadAccountsData();
+        renderResetRequests();
+        renderAccounts();
+        state.accountEditUid = null;
+        $("accountEditDialog").close();
+        showToast("Akun " + (nama || "warga") + " diperbarui" + (passChanged ? ". Password baru aktif." : "."), { duration: 8000 });
+      } catch (err) {
+        console.error(err);
+        fail(err.message || "Gagal menyimpan akun.");
+      } finally {
+        setButtonBusy(btn, false);
+      }
+    }
+
+    async function submitForgot(event) {
+      event.preventDefault();
+      const no = houseDigits($("forgotNoRumah").value);
+      const msg = $("forgotMsg");
+      if (!no) {
+        msg.hidden = false;
+        msg.textContent = "Isi no rumah.";
+        return;
+      }
+      const btn = event.target.querySelector('button[type="submit"]');
+      setButtonBusy(btn, true, "Mengirim…");
+      try {
+        await fb.db.ref(ROOT + "/resetRequests").push({
+          no: Number(no),
+          at: firebase.database.ServerValue.TIMESTAMP,
+          clientAt: Date.now(),
+          status: "baru"
+        });
+        msg.hidden = false;
+        msg.textContent = "Permintaan terkirim untuk rumah No. " + no + ". Admin RT akan mereset password Anda. Setelah itu masuk dengan password sementara dari admin.";
+        $("forgotNoRumah").value = "";
+      } catch (err) {
+        console.error(err);
+        msg.hidden = false;
+        msg.textContent = "Permintaan gagal dikirim. Hubungi admin RT langsung.";
+      } finally {
+        setButtonBusy(btn, false);
+      }
+    }
+
     function openAccountDialog() {
       applyRoleUI();
       if (!$("accountDialog").open) $("accountDialog").showModal();
@@ -4804,17 +5543,102 @@
     $("regNoRumah").addEventListener("input", () => {
       const no = houseDigits($("regNoRumah").value);
       $("regHint").textContent = no
-        ? "Password untuk rumah No. " + no + " adalah " + housePassword(no) + ". Nama harus sama dengan data RT."
-        : "Nama harus sama dengan data RT. Password memakai no rumah (6 digit).";
+        ? "Rumah No. " + no + " akan ditambahkan ke daftar warga. Nama bebas; password 6 angka pilihan Anda."
+        : "Nama bebas. Password wajib 6 angka. Data rumah otomatis ditambahkan ke daftar warga.";
     });
+    $("btnForgot").addEventListener("click", () => {
+      clearAuthError();
+      $("forgotMsg").hidden = true;
+      $("forgotMsg").textContent = "";
+      $("forgotNoRumah").value = $("loginNoRumah").value;
+      if (!$("forgotDialog").open) $("forgotDialog").showModal();
+      setTimeout(() => $("forgotNoRumah").focus(), 40);
+    });
+    $("btnForgotClose").addEventListener("click", () => $("forgotDialog").close());
+    $("forgotDialog").addEventListener("click", (event) => {
+      if (event.target === $("forgotDialog")) $("forgotDialog").close();
+    });
+    $("formForgot").addEventListener("submit", submitForgot);
 
     // Events
     $("btnImport").addEventListener("click", () => $("fileExcel").click());
     $("btnExport").addEventListener("click", () => { if (requireAdmin()) exportReports(); });
     $("btnAudit").addEventListener("click", openAuditDialog);
+    $("btnAdminMenu").addEventListener("click", () => {
+      if (!requireAdmin()) return;
+      if (!$("adminMenuDialog").open) $("adminMenuDialog").showModal();
+    });
+    $("btnAdminMenuClose").addEventListener("click", () => $("adminMenuDialog").close());
+    $("adminMenuDialog").addEventListener("click", (event) => {
+      if (event.target === $("adminMenuDialog")) $("adminMenuDialog").close();
+    });
+    $("btnManageAccounts").addEventListener("click", () => {
+      $("adminMenuDialog").close();
+      openAccountsDialog();
+    });
+    $("btnMenuAudit").addEventListener("click", () => {
+      $("adminMenuDialog").close();
+      openAuditDialog();
+    });
+    $("btnMenuImport").addEventListener("click", () => {
+      $("adminMenuDialog").close();
+      $("fileExcel").click();
+    });
+    $("btnMenuExport").addEventListener("click", () => {
+      $("adminMenuDialog").close();
+      exportReports();
+    });
     $("btnAccount").addEventListener("click", openAccountDialog);
     $("btnAccountClose").addEventListener("click", () => $("accountDialog").close());
     $("btnLogout").addEventListener("click", signOutNow);
+    $("btnAccountsClose").addEventListener("click", () => $("accountsDialog").close());
+    $("accountsDialog").addEventListener("click", (event) => {
+      if (event.target === $("accountsDialog")) $("accountsDialog").close();
+    });
+    $("accountSearch").addEventListener("input", renderAccounts);
+    $("accountList").addEventListener("click", (event) => {
+      const toggle = event.target.closest("[data-toggle-pass]");
+      if (toggle) {
+        const row = toggle.closest(".account-row");
+        const account = (state.accounts || []).find((item) => String(item.uid) === String(toggle.dataset.togglePass));
+        const code = row && row.querySelector("[data-pass]");
+        if (account && code) {
+          const showing = code.dataset.showing === "1";
+          code.textContent = showing ? "••••••" : (account.pass || "tidak tersimpan");
+          code.dataset.showing = showing ? "0" : "1";
+          toggle.textContent = showing ? "Lihat" : "Sembunyikan";
+        }
+        return;
+      }
+      const edit = event.target.closest("[data-edit-uid]");
+      if (edit) openAccountEdit(edit.dataset.editUid);
+    });
+    $("resetList").addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-reset-no]");
+      if (!btn) return;
+      const no = btn.dataset.resetNo;
+      const account = (state.accounts || []).find((item) => String(item.no) === String(no));
+      if (!account) {
+        showToast("Akun rumah No. " + no + " belum terdaftar. Minta warga mendaftar dulu.", { tone: "error", duration: 7000 });
+        return;
+      }
+      openAccountEdit(account.uid, randomSixDigits());
+      showToast("Password sementara sudah disarankan. Simpan untuk menerapkan.", { duration: 7000 });
+    });
+    $("btnAccountEditClose").addEventListener("click", () => $("accountEditDialog").close());
+    $("accountEditDialog").addEventListener("click", (event) => {
+      if (event.target === $("accountEditDialog")) $("accountEditDialog").close();
+    });
+    $("accountEditDialog").addEventListener("close", () => { state.accountEditUid = null; });
+    $("formAccountEdit").addEventListener("submit", saveAccountEdit);
+    $("btnShowOldPass").addEventListener("click", () => {
+      const code = $("accountOldPass");
+      const value = code.dataset.value || "";
+      const masked = code.dataset.masked !== "0";
+      code.textContent = masked ? (value || "tidak tersimpan") : (value ? "••••••" : "tidak tersimpan");
+      code.dataset.masked = masked ? "0" : "1";
+      $("btnShowOldPass").textContent = masked ? "Sembunyikan" : "Lihat";
+    });
     $("accountDialog").addEventListener("click", (event) => {
       if (event.target === $("accountDialog")) $("accountDialog").close();
     });

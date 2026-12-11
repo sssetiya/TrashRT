@@ -5,18 +5,33 @@
     "kasrt": {
       "db": {
         ".read": "auth != null",
-        ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')"
+        ".write": "auth != null"
       },
-      "registry": {
+      "lookup": {
         ".read": true,
-        ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')"
+        "$no": {
+          ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || (!data.exists() && newData.child('uid').val() === auth.uid))",
+          ".validate": "newData.hasChildren(['uid', 'email', 'nama'])"
+        }
       },
       "users": {
+        ".read": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')",
         "$uid": {
           ".read": "auth != null && (auth.uid === $uid || auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1')",
           ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || (auth.uid === $uid && !data.exists() && newData.child('role').val() === 'warga'))",
           ".validate": "newData.hasChildren(['role'])"
         }
+      },
+      "resetRequests": {
+        ".read": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')",
+        "$request": {
+          ".write": "(auth != null && auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1') || (!data.exists() && newData.hasChildren(['no', 'at']))",
+          ".validate": "newData.child('no').isNumber()"
+        }
+      },
+      "registry": {
+        ".read": true,
+        ".write": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')"
       },
       "audit": {
         ".read": "auth != null && (auth.uid === '3ngpEGAK62P3Mu4fWpZLoQF976g1' || root.child('kasrt/users').child(auth.uid).child('role').val() === 'admin')",
