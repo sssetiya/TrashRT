@@ -1,4 +1,4 @@
-const CACHE = "kasrt-v3-2";
+const CACHE = "kasrt-v3-3";
 const SHELL = [
   "./",
   "./index.html",

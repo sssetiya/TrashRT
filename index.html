@@ -121,6 +121,8 @@
     .sync svg { width: 18px; height: 18px; }
     .sync--accent { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
     .sync--accent:hover { background: var(--accent-press); border-color: var(--accent-press); }
+    /* Impor dan ekspor dipindah ke menu admin (kanan atas). */
+    #btnImport, #btnExport { display: none !important; }
 
     /* Layout */
     .page {
@@ -1728,7 +1730,8 @@
       auditEntries: [],
       accounts: [],
       resetRequests: [],
-      accountEditUid: null
+      accountEditUid: null,
+      resetAt: ""
     };
 
     const fb = {
@@ -1747,6 +1750,7 @@
       lastRemoteAt: 0,
       lastLocalIso: "",
       lastLocalAt: 0,
+      remoteReset: "",
       lastPushedSig: "",
       lastAppliedSig: "",
       auditFlushing: false,
@@ -1927,6 +1931,10 @@
 
     function pushRemote(payload) {
       if (!isAdmin() || !fb.db || !fb.remoteReady) return;
+      if (fb.remoteReset && payload.resetAt !== fb.remoteReset) {
+        clearPending();
+        return;
+      }
       const registry = buildRegistry();
       const updates = {};
       updates["db"] = payload;
@@ -1952,6 +1960,10 @@
       if (!isAdmin() || !fb.connected || !fb.remoteReady) return;
       const pending = readPending();
       if (!pending) return;
+      if (fb.remoteReset && pending.resetAt !== fb.remoteReset) {
+        clearPending();
+        return;
+      }
       const at = Date.parse(pending.savedAt || "");
       if (Number.isFinite(at) && at <= fb.lastRemoteAt) {
         clearPending();
@@ -2110,15 +2122,22 @@
           const remote = snap.val();
           if (!remote) {
             fb.remoteReady = true;
+            fb.remoteReset = "";
             bootstrapRemote();
             if (first) { first = false; resolve(); }
             return;
           }
 
           const at = Date.parse(remote.savedAt || "");
+          const remoteReset = typeof remote.resetAt === "string" ? remote.resetAt : "";
+          fb.remoteReset = remoteReset;
           const echo = Boolean(remote.savedAt && remote.savedAt === fb.lastLocalIso);
           if (Number.isFinite(at) && !echo) fb.lastRemoteAt = Math.max(fb.lastRemoteAt, at);
-          const pending = readPending();
+          let pending = readPending();
+          if (pending && remoteReset && pending.resetAt !== remoteReset) {
+            clearPending();
+            pending = null;
+          }
           const pendingAt = pending ? Date.parse(pending.savedAt || "") : 0;
           if (pending && pendingAt > (Number.isFinite(at) ? at : 0) && isAdmin()) {
             fb.remoteReady = true;
@@ -2376,10 +2395,12 @@
           return {
             version: 2,
             savedAt: now,
+            resetAt: "",
             bulanAktif: currentMonthKey(),
             warga: [resident],
             transaksi: [],
-            riwayat: []
+            riwayat: [],
+            riwayatEmpty: true
           };
         }
         const list = Array.isArray(current.warga) ? current.warga.slice() : [];
@@ -2961,10 +2982,12 @@
       const payload = {
         version: 2,
         savedAt: new Date().toISOString(),
+        resetAt: state.resetAt || "",
         bulanAktif: state.bulanAktif || currentMonthKey(),
         warga: state.warga,
         transaksi: state.transaksi,
-        riwayat: state.riwayat
+        riwayat: state.riwayat,
+        riwayatEmpty: !state.riwayat.length
       };
 
       try {
@@ -3003,14 +3026,18 @@
         throw new Error("Struktur data tidak dikenali.");
       }
       const rawWarga = Array.isArray(db.warga) ? db.warga : [];
+      const hasHistoryField = Array.isArray(db.riwayat);
+      const incomingReset = typeof db.resetAt === "string" ? db.resetAt : "";
+      const resetChanged = Boolean(incomingReset && incomingReset !== state.resetAt);
 
       const previousHistory = state.riwayat;
       state.warga = sortWargaList(rawWarga.map(normalizeWarga).filter((w) => w && w.nama));
       state.transaksi = Array.isArray(db.transaksi) ? db.transaksi.filter(Boolean) : [];
       state.riwayat = Array.isArray(db.riwayat) ? db.riwayat.map(normalizeHistoryEntry).filter(Boolean) : [];
-      if (!state.riwayat.length && previousHistory.length) {
+      if (!hasHistoryField && !db.riwayatEmpty && !resetChanged && previousHistory.length) {
         state.riwayat = previousHistory.filter((entry) => entry && entry.bulan && Array.isArray(entry.warga));
       }
+      state.resetAt = incomingReset;
       state.bulanAktif = /^\d{4}-\d{2}$/.test(String(db.bulanAktif || "")) ? db.bulanAktif : currentMonthKey();
       const previousActive = state.aktif;
       const previousLastTrx = state.lastTrxId;
@@ -3116,7 +3143,7 @@
               </svg>
             </span>
             <h3>Belum ada warga terdaftar</h3>
-            <p>Impor file Data_Kas_RT.xlsx yang sudah disiapkan untuk mulai mencatat setoran.</p>
+            <p>Warga akan muncul di sini setelah mereka mendaftar dari halaman masuk. Anda juga bisa menambah warga atau mengimpor Excel.</p>
             <button type="button" class="btn btn--secondary" data-retry>Impor Excel</button>
           </div>`;
         return;
