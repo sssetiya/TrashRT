@@ -3425,7 +3425,7 @@
           targetPerelek: parseAmount(rowValue(row, ["Target Perelek", "targetPerelek"])),
           masukSampah,
           masukPerelek,
-          rincianMinggu: weeks,
+          minggu: weeks.filter((item) => item.sampah > 0 || item.perelek > 0),
           noWa: textValue(rowValue(row, ["No WhatsApp", "WhatsApp", "noWa"]))
         });
       });
