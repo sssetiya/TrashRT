@@ -880,6 +880,9 @@
     }
     .account-row__actions { display: flex; gap: 8px; margin-top: 10px; }
     .account-row__actions .btn { flex: 1; min-height: 40px; }
+    @media (max-width: 430px) {
+      .account-row__actions { flex-direction: column; }
+    }
     .reset-requests {
       margin-top: 14px; padding: 12px;
       border: 1px solid #ecd9b4; border-radius: var(--r-md);
@@ -1627,7 +1630,7 @@
           </svg>
         </button>
       </div>
-      <p class="history-dialog__intro">Warga yang mendaftar otomatis muncul di sini. Anda dapat mengubah nama dan password mereka.</p>
+      <p class="history-dialog__intro">Warga yang mendaftar otomatis muncul di sini. Anda dapat mengubah nama, mengganti password, atau menghapus akun mereka.</p>
       <div id="resetRequests" class="reset-requests" hidden>
         <h3 class="reset-requests__title">Permintaan lupa password</h3>
         <div id="resetList" class="reset-requests__list"></div>
@@ -5376,6 +5379,7 @@
           </p>
           <div class="account-row__actions">
             <button type="button" class="btn btn--secondary btn--sm" data-edit-uid="${esc(account.uid)}">Edit nama / password</button>
+            <button type="button" class="btn btn--danger-quiet btn--sm" data-delete-uid="${esc(account.uid)}">Hapus akun</button>
           </div>
         </article>`).join("");
     }
@@ -5439,6 +5443,28 @@
           throw new Error("Password tersimpan tidak cocok. Minta warga mendaftar ulang atau hubungi pengurus Firebase.");
         }
         throw new Error(err && err.code ? authErrorMessage(err) : (err.message || "Gagal mengubah password."));
+      } finally {
+        try { await helperAuth.signOut(); } catch (err) { console.error(err); }
+      }
+    }
+
+    async function deleteWargaAuth(email, pass) {
+      if (!email || !pass) return false;
+      const helperName = "kasrt-password-helper";
+      let helper = (firebase.apps || []).find((app) => app.name === helperName);
+      if (!helper) helper = firebase.initializeApp(firebaseConfig, helperName);
+      const helperAuth = helper.auth();
+      try {
+        await helperAuth.signInWithEmailAndPassword(email, pass);
+        if (!helperAuth.currentUser) return false;
+        await helperAuth.currentUser.delete();
+        return true;
+      } catch (err) {
+        console.error(err);
+        if (err && (err.code === "auth/user-not-found" || err.code === "auth/invalid-credential")) {
+          console.warn("Akun login mungkin sudah tidak ada:", email);
+        }
+        return false;
       } finally {
         try { await helperAuth.signOut(); } catch (err) { console.error(err); }
       }
@@ -5521,6 +5547,86 @@
       } finally {
         setButtonBusy(btn, false);
       }
+    }
+
+    async function deleteWargaAccount(uid) {
+      if (!requireAdmin()) return;
+      const account = (state.accounts || []).find((item) => String(item.uid) === String(uid));
+      if (!account) {
+        showToast("Akun tidak ditemukan. Muat ulang daftar akun.", { tone: "error", duration: 6000 });
+        return;
+      }
+      const label = (account.nama || "Warga") + " · " + accountHouseLabel(account);
+      const ok = await askConfirm({
+        title: "Hapus akun warga?",
+        text: "Akun login " + label + " akan dihapus. Rumah juga dihapus dari daftar warga, termasuk transaksi dan riwayat setorannya. Tindakan ini tidak bisa dibatalkan.",
+        confirmLabel: "Hapus akun",
+        danger: true
+      });
+      if (!ok) return;
+
+      const authDeleted = await deleteWargaAuth(account.email, account.pass);
+
+      try {
+        await fb.db.ref(ROOT + "/users/" + uid).remove();
+      } catch (err) {
+        console.error(err);
+        showToast("Profil akun gagal dihapus dari server. Coba lagi.", { tone: "error", duration: 8000 });
+        return;
+      }
+
+      if (account.no != null && account.no !== "") {
+        try {
+          await fb.db.ref(ROOT + "/lookup/" + account.no).remove();
+        } catch (err) {
+          console.error(err);
+        }
+        try {
+          await clearResetRequestsForNo(account.no);
+        } catch (err) {
+          console.error(err);
+        }
+      }
+
+      const resident = state.warga.find((item) =>
+        String(item.id) === String(account.wargaId)
+        || (account.no != null && account.no !== "" && String(item.no) === String(account.no))
+      );
+      if (resident) {
+        state.warga = state.warga.filter((item) => String(item.id) !== String(resident.id));
+        state.transaksi = state.transaksi.filter((trx) => String(trx.idWarga) !== String(resident.id));
+        state.riwayat = state.riwayat.map((entry) => ({
+          ...entry,
+          warga: (entry.warga || []).filter((item) => String(item.id) !== String(resident.id)),
+          transaksi: (entry.transaksi || []).filter((trx) => String(trx.idWarga) !== String(resident.id))
+        }));
+        if (state.aktif && String(state.aktif.id) === String(resident.id)) state.aktif = null;
+        if (!saveDb({ quiet: true })) {
+          showToast("Akun login terhapus, tetapi data warga gagal disimpan di perangkat. Coba hapus lagi.", { tone: "error", duration: 9000 });
+          return;
+        }
+      }
+
+      logAudit("Hapus akun warga", label, {
+        wargaId: resident ? String(resident.id) : "",
+        wargaNama: account.nama || "",
+        before: "Akun, profil, dan data warga dihapus"
+      });
+
+      if (String(state.accountEditUid) === String(uid)) {
+        state.accountEditUid = null;
+        if ($("accountEditDialog").open) $("accountEditDialog").close();
+      }
+
+      await loadAccountsData();
+      renderResetRequests();
+      renderAccounts();
+      showToast(
+        authDeleted
+          ? "Akun " + (account.nama || "warga") + " dan datanya sudah dihapus."
+          : "Data akun " + (account.nama || "warga") + " dihapus, tetapi akun login Firebase tidak bisa dihapus otomatis. Warga tetap tidak bisa masuk lewat no rumah.",
+        { tone: authDeleted ? "success" : "error", duration: 9000 }
+      );
     }
 
     async function submitForgot(event) {
@@ -5635,6 +5741,11 @@
           code.dataset.showing = showing ? "0" : "1";
           toggle.textContent = showing ? "Lihat" : "Sembunyikan";
         }
+        return;
+      }
+      const del = event.target.closest("[data-delete-uid]");
+      if (del) {
+        deleteWargaAccount(del.dataset.deleteUid);
         return;
       }
       const edit = event.target.closest("[data-edit-uid]");

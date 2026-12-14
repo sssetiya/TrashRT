@@ -52,10 +52,11 @@ dan klik **Publish**. Aturan ini:
   lalu menyimpan password sementara 6 angka. Warga masuk memakai password tersebut.
 
 Akun warga dibuat di Firebase Auth dengan email acak `warga<no>-<token>@kasrt.local`
-dan dipetakan lewat `kasrt/lookup`. Admin dapat mengubah nama dan password warga
-dari menu **Akun warga**. Perubahan password memakai instance Firebase kedua:
-admin login sebentar sebagai warga memakai password tersimpan, mengganti password,
-lalu keluar lagi.
+dan dipetakan lewat `kasrt/lookup`. Admin dapat mengubah nama dan password warga,
+atau menghapus akun beserta data warga aktifnya, dari menu **Akun warga**.
+Perubahan password memakai instance Firebase kedua: admin login sebentar sebagai
+warga memakai password tersimpan, mengganti password, lalu keluar lagi. Penghapusan
+akun juga memakai instance kedua itu untuk menghapus akun Firebase Auth warga.
 
 ## 5. Catatan keamanan
 
