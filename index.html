@@ -4311,6 +4311,25 @@
       return next.getFullYear() + "-" + String(next.getMonth() + 1).padStart(2, "0");
     }
 
+    function resetWargaBills(w) {
+      const next = { ...w, masukSampah: 0, masukPerelek: 0, minggu: [] };
+      ["rincianMinggu", "mingguLunas", "sisaSaldo", "totalSampah", "totalPerelek", "noRumah"].forEach((key) => {
+        delete next[key];
+      });
+      next.legacy = false;
+      return next;
+    }
+
+    function refreshAfterBillReset() {
+      state.aktif = null;
+      state.payId = null;
+      ["sheet", "payDialog"].forEach((id) => {
+        const el = $(id);
+        if (el && el.open) el.close();
+      });
+      if ($("wargaDetailDialog").open && state.detailId) renderWargaDetail(state.detailId);
+    }
+
     async function startNewMonth() {
       if (!requireAdmin()) return;
       if (!state.warga.length) {
@@ -4322,8 +4341,8 @@
       const next = nextMonthKey(active);
       const ok = await askConfirm({
         title: "Mulai bulan baru?",
-        text: "Rekap " + monthTitle(active) + " disimpan ke riwayat. Setoran " + monthTitle(next)
-          + " dimulai dari Rp0; data warga dan target tetap.",
+        text: "Rekap " + monthTitle(active) + " disimpan ke riwayat. Setoran Sampah, Perelek, dan rincian minggu 1–4 "
+          + monthTitle(next) + " dimulai dari Rp0; data warga dan target tetap.",
         confirmLabel: "Mulai " + monthTitle(next),
         danger: false
       });
@@ -4340,7 +4359,7 @@
       syncActiveHistory();
       state.bulanAktif = next;
       state.historyMonth = next;
-      state.warga = state.warga.map((w) => ({ ...w, masukSampah: 0, masukPerelek: 0, minggu: [] }));
+      state.warga = state.warga.map(resetWargaBills);
       state.transaksi = [];
       state.lastTrxId = null;
       state.filter = "semua";
@@ -4368,8 +4387,10 @@
       });
       recalculate();
       render();
+      refreshAfterBillReset();
       renderHistoryDialog();
-      showToast("Bulan baru dimulai: " + monthTitle(next) + ". Rekap " + monthTitle(active) + " tersimpan di riwayat.", { duration: 8000 });
+      showToast("Bulan baru dimulai: " + monthTitle(next) + ". Rekap " + monthTitle(active)
+        + " tersimpan; setoran dan tagihan minggu mulai dari Rp0.", { duration: 8000 });
     }
 
     async function resetBills() {
@@ -4382,7 +4403,7 @@
       const active = state.bulanAktif || currentMonthKey();
       const ok = await askConfirm({
         title: "Reset tagihan " + monthTitle(active) + "?",
-        text: "Semua setoran Sampah dan Perelek bulan ini menjadi Rp0. Data warga, target, dan riwayat bulan lain tetap. Tindakan ini tidak bisa dibatalkan.",
+        text: "Semua setoran Sampah, Perelek, dan rincian minggu 1–4 bulan ini menjadi Rp0. Data warga, target, dan riwayat bulan lain tetap. Tindakan ini tidak bisa dibatalkan.",
         confirmLabel: "Reset tagihan",
         danger: true
       });
@@ -4395,7 +4416,7 @@
       });
       const previousRiwayat = state.riwayat;
 
-      state.warga = state.warga.map((w) => ({ ...w, masukSampah: 0, masukPerelek: 0, minggu: [] }));
+      state.warga = state.warga.map(resetWargaBills);
       state.transaksi = [];
       state.lastTrxId = null;
 
@@ -4412,10 +4433,12 @@
         before: "Total " + formatRp(previous.warga.reduce((sum, w) => sum + num(w.masukSampah) + num(w.masukPerelek), 0)),
         after: "Total Rp0"
       });
+      state.historyMonth = state.bulanAktif;
       recalculate();
       render();
+      refreshAfterBillReset();
       renderHistoryDialog();
-      showToast("Tagihan " + monthTitle(active) + " direset. Semua saldo mulai dari Rp0.", { duration: 7000 });
+      showToast("Tagihan " + monthTitle(active) + " direset. Sampah, Perelek, dan semua tagihan minggu mulai dari Rp0.", { duration: 7000 });
     }
 
     async function importExcel(file) {
