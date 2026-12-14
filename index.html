@@ -1945,7 +1945,8 @@
 
     function pushRemote(payload) {
       if (!isAdmin() || !fb.db || !fb.remoteReady) return;
-      if (fb.remoteReset && payload.resetAt !== fb.remoteReset) {
+      const payloadReset = payload.resetAt || fb.remoteReset || "";
+      if (fb.remoteReset && payloadReset !== fb.remoteReset) {
         clearPending();
         return;
       }
@@ -1962,6 +1963,7 @@
       const registrySig = registrySignature(registry);
       const remoteDb = {
         ...payload,
+        resetAt: payloadReset,
         writeId,
         revAt: firebase.database.ServerValue.TIMESTAMP
       };
@@ -3051,7 +3053,7 @@
       const payload = {
         version: 2,
         savedAt: new Date().toISOString(),
-        resetAt: state.resetAt || "",
+        resetAt: state.resetAt || fb.remoteReset || "",
         bulanAktif: state.bulanAktif || currentMonthKey(),
         warga: state.warga,
         transaksi: state.transaksi,
@@ -3097,8 +3099,9 @@
       }
       const rawWarga = Array.isArray(db.warga) ? db.warga : [];
       const hasHistoryField = Array.isArray(db.riwayat);
-      const incomingReset = typeof db.resetAt === "string" ? db.resetAt : "";
-      const resetChanged = Boolean(incomingReset && incomingReset !== state.resetAt);
+      const hasResetField = typeof db.resetAt === "string" && db.resetAt.length > 0;
+      const incomingReset = hasResetField ? db.resetAt : (state.resetAt || "");
+      const resetChanged = Boolean(hasResetField && incomingReset !== state.resetAt);
 
       const previousHistory = state.riwayat;
       state.warga = sortWargaList(rawWarga.map(normalizeWarga).filter((w) => w && w.nama));
