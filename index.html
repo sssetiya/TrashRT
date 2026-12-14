@@ -2773,12 +2773,14 @@
     function normalizeWarga(raw) {
       const source = raw || {};
       const isLegacy = "noRumah" in source || "totalSampah" in source || "mingguLunas" in source || "sisaSaldo" in source;
+      const cleanSource = { ...source };
+      delete cleanSource.rincianMinggu;
 
       if (isLegacy) {
         const totalSampah = num(source.totalSampah);
         const totalPerelek = num(source.totalPerelek);
         return {
-          ...source,
+          ...cleanSource,
           legacy: true,
           id: source.id ?? source.rowNum ?? source.no,
           nama: source.nama || source.namaWarga || "Tanpa nama",
@@ -2803,9 +2805,16 @@
       const weeksSource = Array.isArray(source.minggu)
         ? source.minggu
         : (Array.isArray(source.rincianMinggu) ? source.rincianMinggu : []);
+      const weeksFromLegacy = !Array.isArray(source.minggu) && Array.isArray(source.rincianMinggu);
+      const resetWithoutTotals = weeksFromLegacy && masukSampah <= 0 && masukPerelek <= 0;
+      const weeks = resetWithoutTotals ? [] : weeksSource.map((item) => ({
+        minggu: num(item.minggu),
+        sampah: num(item.sampah),
+        perelek: num(item.perelek)
+      }));
 
       return {
-        ...source,
+        ...cleanSource,
         legacy: false,
         id: source.rowNum ?? source.id ?? source.no,
         nama: source.nama || source.namaWarga || "Tanpa nama",
@@ -2816,11 +2825,7 @@
         masukPerelek,
         targetSampah,
         targetPerelek,
-        minggu: weeksSource.map((item) => ({
-          minggu: num(item.minggu),
-          sampah: num(item.sampah),
-          perelek: num(item.perelek)
-        })),
+        minggu: weeks,
         noWa: source.noWa || ""
       };
     }
