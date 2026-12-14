@@ -1749,13 +1749,13 @@
       authNotice: "",
       connected: false,
       remoteReady: false,
-      lastAppliedAt: 0,
-      lastRemoteAt: 0,
-      lastLocalIso: "",
-      lastLocalAt: 0,
       remoteReset: "",
-      lastPushedSig: "",
-      lastAppliedSig: "",
+      lastSnapSig: "",
+      pushInFlight: false,
+      pushQueued: false,
+      writeIds: [],
+      registrySig: "",
+      syncRetryTimer: null,
       auditFlushing: false,
       dbRef: null,
       auditRef: null,
@@ -1932,43 +1932,73 @@
       return registry;
     }
 
+    function registrySignature(registry) {
+      return Object.keys(registry).sort().map((key) => {
+        const item = registry[key] || {};
+        return key + "~" + (item.wargaId || "") + "~" + (item.nama || "");
+      }).join("|");
+    }
+
+    function newWriteId() {
+      return "wrt-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
     function pushRemote(payload) {
       if (!isAdmin() || !fb.db || !fb.remoteReady) return;
       if (fb.remoteReset && payload.resetAt !== fb.remoteReset) {
         clearPending();
         return;
       }
+      if (fb.pushInFlight) {
+        fb.pushQueued = true;
+        return;
+      }
+
+      fb.pushInFlight = true;
+      fb.pushQueued = false;
+
+      const writeId = payload.writeId || newWriteId();
       const registry = buildRegistry();
-      const updates = {};
-      updates["db"] = payload;
-      updates["registry"] = registry;
-      fb.lastLocalIso = payload.savedAt;
-      fb.lastLocalAt = Date.now();
+      const registrySig = registrySignature(registry);
+      const remoteDb = {
+        ...payload,
+        writeId,
+        revAt: firebase.database.ServerValue.TIMESTAMP
+      };
+      const updates = { db: remoteDb };
+      if (registrySig !== fb.registrySig) updates.registry = registry;
+
+      fb.writeIds = fb.writeIds.concat(writeId).slice(-20);
+      setSyncState(fb.connected ? "saving" : "offline", fb.connected ? "Menyimpan…" : "Offline · tersimpan");
+
       fb.db.ref(ROOT).update(updates).then(() => {
-        const at = Date.parse(payload.savedAt || "");
-        if (Number.isFinite(at)) fb.lastAppliedAt = Math.max(fb.lastAppliedAt, at);
-        if (fb.connected) {
-          const pending = readPending();
-          if (!pending || pending.savedAt === payload.savedAt) clearPending();
-        }
+        fb.registrySig = registrySig;
+        const pending = readPending();
+        if (!pending || pending.writeId === writeId) clearPending();
         setSyncState(fb.connected ? "online" : "offline", fb.connected ? "Tersinkron" : "Offline · menunggu");
       }).catch((err) => {
         console.error(err);
         setSyncState("error", "Gagal sinkron");
         showToast("Data tersimpan di perangkat, tetapi gagal dikirim ke server. Akan dicoba lagi saat online.", { tone: "error", duration: 9000 });
+        if (fb.syncRetryTimer) clearTimeout(fb.syncRetryTimer);
+        fb.syncRetryTimer = window.setTimeout(flushPending, 3000);
+      }).finally(() => {
+        fb.pushInFlight = false;
+        const latest = readPending();
+        if (latest && latest.writeId !== writeId) pushRemote(latest);
+        else if (fb.pushQueued) {
+          fb.pushQueued = false;
+          const queued = readPending();
+          if (queued) pushRemote(queued);
+        }
       });
     }
 
     function flushPending() {
-      if (!isAdmin() || !fb.connected || !fb.remoteReady) return;
+      if (!isAdmin() || !fb.db) return;
       const pending = readPending();
       if (!pending) return;
       if (fb.remoteReset && pending.resetAt !== fb.remoteReset) {
-        clearPending();
-        return;
-      }
-      const at = Date.parse(pending.savedAt || "");
-      if (Number.isFinite(at) && at <= fb.lastRemoteAt) {
         clearPending();
         return;
       }
@@ -2056,20 +2086,37 @@
       fb.resetListener = null;
       fb.connectedListener = null;
       fb.remoteReady = false;
-      fb.lastAppliedAt = 0;
-      fb.lastRemoteAt = 0;
-      fb.lastLocalIso = "";
-      fb.lastLocalAt = 0;
+      fb.remoteReset = "";
+      fb.lastSnapSig = "";
+      fb.writeIds = [];
+      fb.pushInFlight = false;
+      fb.pushQueued = false;
+      fb.registrySig = "";
+      if (fb.syncRetryTimer) {
+        clearTimeout(fb.syncRetryTimer);
+        fb.syncRetryTimer = null;
+      }
     }
 
     function subscribeConnection() {
       fb.connectedRef = fb.db.ref(".info/connected");
       fb.connectedListener = (snap) => {
         fb.connected = snap.val() === true;
-        setSyncState(fb.connected ? "online" : "offline", fb.connected ? "Tersinkron" : "Offline · data tersimpan");
         if (fb.connected) {
-          window.setTimeout(flushPending, 1200);
+          if (readPending()) {
+            setSyncState("saving", "Menyinkronkan…");
+            flushPending();
+          } else {
+            setSyncState("online", "Tersinkron");
+          }
           flushAuditQueue();
+          if (fb.dbRef && fb.dbListener) {
+            fb.dbRef.once("value").then((current) => {
+              if (fb.dbListener) fb.dbListener(current);
+            }).catch(() => null);
+          }
+        } else {
+          setSyncState("offline", "Offline · data tersimpan");
         }
       };
       fb.connectedRef.on("value", fb.connectedListener);
@@ -2126,46 +2173,65 @@
           if (!remote) {
             fb.remoteReady = true;
             fb.remoteReset = "";
+            fb.lastSnapSig = "";
             bootstrapRemote();
             if (first) { first = false; resolve(); }
             return;
           }
 
-          const at = Date.parse(remote.savedAt || "");
+          const snapSig = remote.writeId ? "w:" + remote.writeId : "s:" + (remote.savedAt || "");
+          if (snapSig === fb.lastSnapSig && state.loaded) {
+            if (first) { first = false; resolve(); }
+            return;
+          }
+          fb.lastSnapSig = snapSig;
+          fb.remoteReady = true;
+
           const remoteReset = typeof remote.resetAt === "string" ? remote.resetAt : "";
           fb.remoteReset = remoteReset;
-          const echo = Boolean(remote.savedAt && remote.savedAt === fb.lastLocalIso);
-          if (Number.isFinite(at) && !echo) fb.lastRemoteAt = Math.max(fb.lastRemoteAt, at);
+
           let pending = readPending();
           if (pending && remoteReset && pending.resetAt !== remoteReset) {
             clearPending();
             pending = null;
           }
-          const pendingAt = pending ? Date.parse(pending.savedAt || "") : 0;
-          if (pending && pendingAt > (Number.isFinite(at) ? at : 0) && isAdmin()) {
-            fb.remoteReady = true;
-            if (!state.loaded) applyDb(pending);
+
+          const echo = Boolean(remote.writeId && fb.writeIds.indexOf(remote.writeId) !== -1);
+          if (echo) {
+            if (!state.loaded) applyDb(remote, { external: true, echo: true });
+            if (first) { first = false; resolve(); }
+            return;
+          }
+
+          if (pending && isAdmin()) {
+            if (!state.loaded) applyDb(pending, { echo: true });
             flushPending();
             if (first) { first = false; resolve(); }
             return;
           }
 
-          if (Number.isFinite(at) && at <= fb.lastAppliedAt && !first) {
-            resolve();
-            return;
-          }
-          if (Number.isFinite(at)) fb.lastAppliedAt = Math.max(fb.lastAppliedAt, at);
-          fb.remoteReady = true;
-          applyDb(remote, { external: true, echo });
-          if (!echo) {
-            const stale = readPending();
-            const staleAt = stale ? Date.parse(stale.savedAt || "") : NaN;
-            if (Number.isFinite(staleAt) && staleAt <= (Number.isFinite(at) ? at : 0)) clearPending();
-          }
+          applyDb(remote, { external: true });
           if (first) { first = false; resolve(); }
         };
         fb.dbRef.on("value", fb.dbListener);
       });
+    }
+
+    function syncNow() {
+      if (!fb.ready || !fb.db) return;
+      try { fb.db.goOnline(); } catch (err) { console.warn(err); }
+      if (readPending() && isAdmin()) {
+        setSyncState("saving", "Menyinkronkan…");
+        flushPending();
+      } else if (fb.connected) {
+        setSyncState("online", "Tersinkron");
+      }
+      flushAuditQueue();
+      if (fb.dbRef && fb.dbListener) {
+        fb.dbRef.once("value").then((snap) => {
+          if (fb.dbListener) fb.dbListener(snap);
+        }).catch(() => null);
+      }
     }
 
     async function loadProfile(user) {
@@ -3005,8 +3071,9 @@
       }
 
       if (remote && isAdmin() && fb.ready) {
-        writePending(payload);
-        if (fb.remoteReady) pushRemote(payload);
+        const pending = { ...payload, writeId: newWriteId() };
+        writePending(pending);
+        if (fb.remoteReady) pushRemote(pending);
         setSyncState(fb.connected ? "saving" : "offline", fb.connected ? "Menyimpan…" : "Offline · tersimpan");
       }
       return true;
@@ -6069,8 +6136,16 @@
 
     window.addEventListener("online", () => {
       setSyncState("saving", "Menyambungkan…");
-      window.setTimeout(flushPending, 1200);
-      flushAuditQueue();
+      syncNow();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") syncNow();
+    });
+
+    window.addEventListener("focus", syncNow);
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) syncNow();
     });
 
     let resizeTimer = null;

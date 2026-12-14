@@ -58,7 +58,17 @@ Perubahan password memakai instance Firebase kedua: admin login sebentar sebagai
 warga memakai password tersimpan, mengganti password, lalu keluar lagi. Penghapusan
 akun juga memakai instance kedua itu untuk menghapus akun Firebase Auth warga.
 
-## 5. Catatan keamanan
+## 5. Sinkronisasi antar perangkat
+
+- Setiap simpan admin langsung dikirim ke `kasrt/db` (tanpa jeda debounce) dan
+  diterima perangkat lain lewat listener real-time.
+- Urutan perubahan memakai `revAt` dari jam server Firebase, bukan jam HP/laptop.
+  Jam perangkat yang berbeda tidak lagi membuat perubahan diabaikan.
+- `writeId` menandai tulisan perangkat sendiri agar tidak ditampilkan ulang.
+- Saat aplikasi dibuka kembali, jaringan tersambung, atau tab kembali aktif,
+  perubahan yang tertunda langsung dikirim dan data terbaru diambil ulang.
+
+## 6. Catatan keamanan
 
 - Password admin **tidak** disimpan di file klien.
 - Password warga 6 angka disimpan di profil `kasrt/users/{uid}/pass` agar admin bisa
